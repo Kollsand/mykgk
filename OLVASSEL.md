@@ -1,4 +1,4 @@
-# MyKGK 0.35
+# MyKGK 0.36
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -63,7 +63,7 @@ Az állásportál indulásáig a gomb „Hamarosan indul · tesztüzem” jelzé
 
 ## Játék
 
-„Indítsd el a céged!” (`#jatek`). Nyolc lépés, lépésenként négy lehetséges helyzet (`GAME` és `GAME_MORE` a `src/app.html`-ben), összesen 32 kérdés. Egy készüléken négy játékig nincs ismétlődés, utána sem jön kétszer egymás után ugyanaz. A történet és a számok kitaláltak, a szakok leírása a kari honlap képzési céljaira épül.
+„Indítsd el a céged!” (`#jatek`). Négy cég közül mindig másikat kapsz: okoskulacs (lépésenként négy helyzet, `GAME` és `GAME_MORE`), használtruha-piac, büfékocsi, rollerkölcsönző (`GAME_TALES`). Ez összesen 56 kérdés, egy készüléken hét játékig nincs ismétlődés. Félbehagyott játék után új cég vagy folytatás választható. A történet és a számok kitaláltak, a szakok leírása a kari honlap képzési céljaira épül.
 
 **Mi a tudományos alapja?** Minden helyzetben négy szemlélet közül lehet választani. Ezek a szakmai érdeklődés Holland-féle modelljére (RIASEC) épülnek, az O*NET alapérdeklődés-listája szerint. A szakokhoz rendelés a mi döntésünk:
 
