@@ -1,0 +1,61 @@
+# KGK Iránytű 0.13
+
+Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
+
+## Mi hol van
+- `src/app.html`: az egyetlen szerkesztendő forrás. `src/map.json`: utcatérkép (© OpenStreetMap, Overture Maps).
+- `proba.html`: egyfájlos próba. `web/`: tárhelyre tölthető, telepíthető változat.
+- `android/`: APK és forrása. `ios/`: Xcode 16 projekt.
+
+## Névváltás
+A nevet egyetlen helyen kell átírni: `src/nev.json` (`hu` és `en`). Az összeállítás innen viszi a webre, az ikonfeliratba, a QR-oldalra, az Androidba és az iOS-be. A webcím és a QR-kód nem változik. Az APK-t és az iOS-appot ilyenkor újra kell készíteni. A telepített webes ikon felirata a telefontól függően csak újbóli hozzáadás után változik.
+
+## Módosítás után
+1. `python3 src/build.py` újraírja a `proba.html`-t és a `web/` mappát.
+2. Emeld a verziószámot: `android/AndroidManifest.xml`, a verziósorok az iOS `project.pbxproj`-ban, és a lábléc az `app.html`-ben.
+3. Futtasd az `android/build.sh`-t (a szükséges eszközök a fájl elején).
+
+A `data` tömbben a sorok sorszáma a mentett kedvencek kulcsa. Új sort csak a végére tegyél.
+
+## Automatikus frissítés
+A `frissito/frissit.py` a kari honlap nyilvános adataiból írja a `web/adatok.json` fájlt. Az app indításkor ezt tölti le, net nélkül a legutóbbit mutatja.
+
+| Magától frissül | Forrás |
+|---|---|
+| Hírek magyarul és angolul | hírcsatorna (RSS) |
+| Események | naptárexport (iCal) |
+| Félévi menetrend, levelezős szombatok | Félévi menetrend oldal |
+| Díjak | Térítési díjak oldal |
+| Félfogadás | Tanulmányi Iroda oldal |
+| Oktatók | az intézetek elérhetőségi oldalai |
+| Igazgatási szünet | hírcsatorna |
+
+- Hibás vagy gyanús adatnál a korábbi marad, és a futás jelentésében megjelenik. Már közölt díj megváltozását mindig embernek kell jóváhagynia: `--elfogad dijak`.
+- Az app nyolc tudnivaló-oldala kézzel írt összefoglaló. Ezeket nem írja át a program, de ha a forrásoldal szövege változik, az app figyelmeztetést tesz a lap tetejére. Átírás után a `frissito/ellenorzott.json` ujjlenyomatait is frissíteni kell a `web/adatok.json` `oldalak` részéből.
+- Kézzel gondozott még: `FIX` (egyedi határidők), `GUIDES` (tudnivalók), a képzések listája, Educatio, pontszámítás.
+- A honlap WordPress API-ja zárt, nem használjuk.
+
+A nyilvános oldal `noindex` jelzéssel készül, így a keresők nem veszik fel. Ezt a `src/build.py` teszi bele.
+
+## GitHub: időzített futás és nyilvános cím
+Tároló: `kollsand/kgk-iranytu`, cím: https://kollsand.github.io/kgk-iranytu/ (`src/cim.txt`).
+1. Csak a `.gitignore` szerint engedett fájlok kerüljenek fel. Az aláírókulcs és az APK soha.
+2. Settings > Pages > Source: GitHub Actions.
+3. Actions > Adatfrissítés > Run workflow. A 2. lépés nélkül csak az adatfájl frissül. Utána háromóránként magától fut.
+
+Ha valamit át kell nézni, a tárolóban hibajegy nyílik „Átnézendő adat a kari honlapon” címmel. Nyilvános tárolóban a GitHub 60 nap tétlenség után leállíthatja az időzítést, ezt az Actions oldalon lehet visszakapcsolni.
+
+## Android
+Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített próba csak ugyanezzel a kulccsal frissíthető, ezért őrizd meg, de ne tedd nyilvánossá. A Google Playhez külön kiadói kulcs és AAB-csomag kell. Fizikai telefonon még nem lett kipróbálva.
+
+## iOS
+Mac, Xcode 16 és Apple fejlesztői fiók kell. Nyisd meg a `KGKIranytu.xcodeproj`-t, állítsd be a saját Team-et és azonosítót, majd Product > Archive és TestFlight. Még nem lett lefordítva.
+
+## Eltérések a kari honlapon, amelyeket érdemes tisztázni
+- Részletfizetési és díjcsökkentési kérelem határideje: a félévkezdési oldal szerint a regisztrációs hét első napja, a nyomtatványoknál a 2–12. oktatási hét.
+- Kedvezményes tanrend: a regisztrációs hét 3. napja, illetve a hét vége. Az app a korábbit írja.
+- Gazdaságinformatikus BSc nappali, 2023/24: az 5583 Ft kreditdíj nem adja ki a 350 000 Ft-os teljes díjat.
+- A gazdálkodási és menedzsment, valamint kereskedelem és marketing alapszak levelező díjai a honlapon az angol képzések táblázata után állnak. Az app a magyar nyelvű levelező képzéshez sorolja őket.
+
+## Engedély
+Az egyetem nevének és arculatának nyilvános használatához a Kar jóváhagyása kell.

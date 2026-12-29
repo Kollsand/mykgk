@@ -1,0 +1,59 @@
+name: Adatfrissítés
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # háromóránként
+  workflow_dispatch:
+    inputs:
+      elfogad:
+        description: 'Ellenőrzött, visszatartott részek vesszővel (pl. dijak)'
+        default: ''
+  push:
+    branches: [main]
+    paths: ['src/**', 'frissito/**', '.github/workflows/**']
+concurrency: { group: frissites, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  frissit:
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write, pages: read }
+    outputs: { kint: '${{ steps.p.outputs.kint }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Adatok beolvasása és ellenőrzése
+        env: { ELFOGAD: '${{ inputs.elfogad }}' }
+        run: |
+          set -o pipefail
+          if [ -n "$ELFOGAD" ]; then set -- --elfogad "$ELFOGAD"; else set --; fi
+          python3 frissito/frissit.py web/adatok.json "$@" | tee jelentes.txt
+      - name: Változás mentése
+        run: |
+          git add web/adatok.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='adatfrissito' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Friss adatok a kari honlapról'
+          git push
+      - name: Jelzés, ha valamit át kell nézni
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          grep -E '^(MARAD|ÁTNÉZENDŐ)' jelentes.txt > gond.txt || exit 0
+          n=$(gh issue list --state open --search 'Átnézendő adat in:title' --json number --jq length)
+          [ "$n" != 0 ] || gh issue create --title 'Átnézendő adat a kari honlapon' --body-file gond.txt
+      - name: Weboldal összeállítása
+        run: python3 src/build.py
+      - name: Be van-e kapcsolva a Pages
+        id: p
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          t=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          [ "$t" = workflow ] && echo 'kint=igen' >> "$GITHUB_OUTPUT" || echo '::notice::A weboldalhoz: Settings > Pages > Source: GitHub Actions'
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.p.outputs.kint == 'igen'
+        with: { path: web }
+  kozzetesz:
+    needs: frissit
+    if: needs.frissit.outputs.kint == 'igen'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v5

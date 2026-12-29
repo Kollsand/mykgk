@@ -1,0 +1,15 @@
+android/proba-kulcs/
+*.p12
+*.jks
+*.keystore
+jelszo.txt
+*.apk
+proba.html
+ios/KGKIranytu/index.html
+web/index.html
+web/sw.js
+web/manifest.webmanifest
+android/output/
+jelentes.txt
+gond.txt
+__pycache__/
