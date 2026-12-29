@@ -1,4 +1,4 @@
-# MyKGK 0.26
+# MyKGK 0.27
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -63,7 +63,24 @@ Az állásportál indulásáig a gomb „Hamarosan indul · tesztüzem” jelzé
 
 ## Játék
 
-Az „Indítsd el a céged!” (`#jatek`) nyolc döntésből áll, a négy válasz sorrendben a négy alapszak (gm, gi, km, mm) szemléletét követi. A szakok leírása a kari honlap képzési céljaira épül, a történet és a számok kitaláltak. A szövegek a `src/app.html` `GAME`, `GAME_LUCK` és `GAME_END` részében vannak.
+„Indítsd el a céged!” (`#jatek`). Nyolc lépés, lépésenként négy lehetséges helyzet (`GAME` és `GAME_MORE` a `src/app.html`-ben), összesen 32 kérdés. Egy készüléken négy játékig nincs ismétlődés, utána sem jön kétszer egymás után ugyanaz. A történet és a számok kitaláltak, a szakok leírása a kari honlap képzési céljaira épül.
+
+**Mi a tudományos alapja?** Minden helyzetben négy szemlélet közül lehet választani. Ezek a szakmai érdeklődés Holland-féle modelljére (RIASEC) épülnek, az O*NET alapérdeklődés-listája szerint. A szakokhoz rendelés a mi döntésünk:
+
+| Szak | Szemlélet a játékban | O*NET alapérdeklődés | Holland-típus |
+|---|---|---|---|
+| gm | tervezés, pénzügy, szervezés | Management, Finance | vállalkozó, konvencionális |
+| gi | adatok, rendszerek | Information Technology, Mathematics/Statistics | konvencionális, kutató |
+| km | vevők, kommunikáció, eladás | Marketing/Advertising, Sales | vállalkozó, művészi |
+| mm | termék, technika, gyártás | Engineering | gyakorlati |
+
+- Az érdeklődés és a szak illeszkedése a kutatások szerint kicsi, de pozitív előjelzője a tanulmányi eredménynek, a bennmaradásnak és az elégedettségnek ([23 kutatás összegzése](https://research.vu.nl/en/publications/does-interest-fit-between-student-and-study-program-lead-to-bette/)).
+- Az O*NET legrövidebb érdeklődési kérdőíve 30 kérdéses, típusonként öttel ([Mini-IP](https://www.onetcenter.org/reports/Mini-IP.html)). Egy játék nyolc döntés, ezért a játék több menet eredményét összeadja.
+- A típusok forrása: [O*NET, Voc_Interests](https://www.onetcenter.org/dl_files/Voc_Interests.pdf).
+
+**Amit nem állíthatunk:** a játékot nem vizsgálták be, ezért nem pályaválasztási teszt. Ellenőrizni úgy lehet, hogy mind a négy szakról 20–30 hallgató végigjátssza, és megnézzük, a saját szakjukat kapják-e gyakrabban, mint a véletlen.
+
+A négy stílus következetesen végigjátszva közel azonos pontot ad (4230 és 4246 között), a válaszok sorrendje véletlen, holtversenynél az app több szakot mutat.
 
 ## iOS
 Mac nélkül is fordítható: Actions > iOS-próba > Run workflow. Ez aláírás nélkül lefordítja, elindítja a szimulátorban, és a képernyőképet az `ios-kep` ágra teszi. iOS 17 kell hozzá. Natív részek: értesítés a határidők előtt, naptárba mentés, megosztás, „Következő határidő” widget. Az áruházi szöveg, az ellenőrzőlista és a TestFlight lépései: `ios/ARUHAZ.md`.

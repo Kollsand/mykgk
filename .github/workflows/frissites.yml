@@ -1,7 +1,7 @@
 name: Adatfrissítés
 on:
   schedule:
-    - cron: '17 * * * *'   # óránként
+    - cron: '43 * * * *'   # óránként
   workflow_dispatch:
     inputs:
       elfogad:
