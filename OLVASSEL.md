@@ -1,4 +1,4 @@
-# MyKGK 0.27
+# MyKGK 0.28
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
