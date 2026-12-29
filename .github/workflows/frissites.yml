@@ -1,7 +1,7 @@
 name: Adatfrissítés
 on:
   schedule:
-    - cron: '17 */3 * * *'   # háromóránként
+    - cron: '17 * * * *'   # óránként
   workflow_dispatch:
     inputs:
       elfogad:
@@ -20,15 +20,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Adatok beolvasása és ellenőrzése
-        env: { ELFOGAD: '${{ inputs.elfogad }}' }
+        env: { ELFOGAD: '${{ inputs.elfogad }}', TELJES: "${{ github.event_name != 'schedule' && '1' || '0' }}" }
         run: |
           set -o pipefail
           if [ -n "$ELFOGAD" ]; then set -- --elfogad "$ELFOGAD"; else set --; fi
           python3 frissito/frissit.py web/adatok.json "$@" | tee jelentes.txt
       - name: Változás mentése
+        id: m
         run: |
           git add web/adatok.json
           git diff --cached --quiet && exit 0
+          echo 'uj=igen' >> "$GITHUB_OUTPUT"
           git -c user.name='adatfrissito' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Friss adatok a kari honlapról'
           git push
       - name: Jelzés, ha valamit át kell nézni
@@ -37,10 +39,12 @@ jobs:
           grep -E '^(MARAD|ÁTNÉZENDŐ)' jelentes.txt > gond.txt || exit 0
           n=$(gh issue list --state open --search 'Átnézendő adat in:title' --json number --jq length)
           [ "$n" != 0 ] || gh issue create --title 'Átnézendő adat a kari honlapon' --body-file gond.txt
+      # Ha óránkénti futáskor nincs új adat, nincs mit újra közzétenni.
       - name: Weboldal összeállítása
         run: python3 src/build.py
       - name: Be van-e kapcsolva a Pages
         id: p
+        if: github.event_name != 'schedule' || steps.m.outputs.uj == 'igen'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           t=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)

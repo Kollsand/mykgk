@@ -6,7 +6,9 @@ Használat: python3 frissito/frissit.py web/adatok.json [--elfogad resz,resz]
 Források: hírcsatorna (RSS), nyilvános naptárexport (iCal), oldaltérkép és a kari oldalak.
 Minden rész külön ellenőrzésen megy át. Ami hibás vagy gyanús, annál a korábbi adat marad,
 és bekerül a jelentésbe. Ha egy visszatartott változás mégis jó, --elfogad resz engedi át.
-Csak a Python alapkönyvtárát használja.
+Kíméletes: óránként csak az oldaltérképet, a hírcsatornákat és a naptárt kéri le. Egy oldalt akkor olvas
+újra, ha az oldaltérkép szerint módosult, illetve naponta egyszer mindet. A kérések között szünetet tart.
+A TELJES=1 környezeti változó mindent újraolvastat. Csak a Python alapkönyvtárát használja.
 """
 import calendar, datetime as dt, email.utils, hashlib, html, json, os, pathlib, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
@@ -24,7 +26,20 @@ MON_LONG = {k: i + 1 for i, k in enumerate('január február március április m
 DAYS = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vasárnap']
 
 
+FELV = 'https://felveteli.uni-obuda.hu/'
+# Melyik rész melyik oldalakból készül. Ami itt nincs (hírek, események, szünet), az minden futáskor frissül.
+OLDALAI = {'menetrend': ['felevi-menetrend'], 'dijak': ['teritesi-dijak'], 'felfogadas': ['tanulmanyi-iroda'], 'oktatok': TEACH,
+           'hataridok': ['szakmai-gyakorlat', 'zarovizsga', 'tanulmanyi-iroda/formanyomtatvanyok'],
+           'pontszabaly': [FELV + 'alapkepzes-alapszak-bsc']}
+SZUNET = 1.0  # másodperc két kérés között
+KEZ, KERES = {}, [0]
+
+
 class Hiba(Exception):
+    pass
+
+
+class Elerhetetlen(Hiba):
     pass
 
 
@@ -35,21 +50,34 @@ def need(ok, msg):
 
 def get(path, base=BASE):
     url = base + path
+    if url in KEZ:  # egy futáson belül semmit nem kérünk le kétszer
+        return KEZ[url]
     for n in range(3):
+        if KERES[0]:
+            time.sleep(SZUNET if n == 0 else 5 * n)
+        KERES[0] += 1
         try:
             r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; tajekoztato-frissito)'})
             with urllib.request.urlopen(r, timeout=30) as f:
                 need(f.geturl().startswith(base), 'más címre irányít: ' + path)
-                return f.read(8_000_000).decode('utf-8', 'replace')
+                KEZ[url] = f.read(8_000_000).decode('utf-8', 'replace')
+                return KEZ[url]
         except OSError as e:
             err = e
-            time.sleep(2 * (n + 1))
-    raise Hiba('nem érhető el: %s (%s)' % (path, type(err).__name__))
+            if getattr(e, 'code', 500) < 500:  # 403, 404, 429: nem próbálkozunk tovább
+                break
+    raise Elerhetetlen('nem érhető el: %s (%s)' % (path, getattr(err, 'code', type(err).__name__)))
 
 
 def page(slug):
-    time.sleep(.3)
     return get(slug + '/')
+
+
+def modositva(base=BASE):
+    """Az oldaltérkép szerinti módosítási idők."""
+    m = dict(re.findall(r'<loc>([^<]+)/</loc>\s*<lastmod>([^<]+)</lastmod>', get('page-sitemap.xml', base)))
+    need(m, 'üres oldaltérkép')
+    return {(k[len(BASE):] if k.startswith(BASE) else k): v for k, v in m.items()}
 
 
 def clean(s):
@@ -349,7 +377,7 @@ def hataridok(prev):
 
 def pontszabaly(prev):
     """Az intézményi pontok szabályának ujjlenyomata. A pontlista az appban kézzel készült, ezért csak figyeljük."""
-    h = get('alapkepzes-alapszak-bsc/', 'https://felveteli.uni-obuda.hu/')
+    h = get('alapkepzes-alapszak-bsc/', FELV)
     rows = [[r[0], r[1], r[2], r[3], r[5].lower()] for _, t in tables(h) for r in t if len(r) == 6 and r[3].replace('-', '').isdigit()]
     top = re.findall(r'maximum \d+ pont', clean(h))
     need(len(rows) > 90 and len(top) > 8, 'a ponttáblázatok nem olvashatók')
@@ -409,15 +437,17 @@ def szoveg(s):
     return out
 
 
-def oldalak():
+def oldalak(old, mod, regi, teljes):
     """Figyelt oldalak: a szöveg ujjlenyomata, a honlap szerinti módosítási dátum és a tagolt eredeti szöveg."""
-    mod = dict(re.findall(r'<loc>([^<]+)</loc>\s*<lastmod>(\d{4}-\d\d-\d\d)', get('page-sitemap.xml')))
     out = {}
     for s in WATCH:
+        if not teljes and s in old and mod.get(s) and regi.get(s) == mod[s]:
+            out[s] = old[s]
+            continue
         h = page(s)
         L, B = lines(h), szoveg(h)
         need(len(L) > 8 and len(B) > 5, 'üres oldal: ' + s)
-        out[s] = [hashlib.sha256('\n'.join(L).encode()).hexdigest()[:16], mod.get(BASE + s + '/', ''), B]
+        out[s] = [hashlib.sha256('\n'.join(L).encode()).hexdigest()[:16], mod.get(s, '')[:10], B]
     return out
 
 
@@ -426,23 +456,51 @@ def main():
     ok = set(sys.argv[sys.argv.index('--elfogad') + 1].split(',')) if '--elfogad' in sys.argv else set()
     old = json.loads(f.read_text()) if f.exists() else {}
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    # olvasva: melyik rész és oldal milyen módosítási idővel lett sikeresen beolvasva
+    olv = old.get('olvasva', {})
     new = {'v': 1, 'ellenorizve': now.isoformat(), 'reszek': dict(old.get('reszek', {})), 'oldalak': old.get('oldalak', {}),
-           'hibak': {}}
+           'olvasva': {}, 'hibak': {}}
     rep = []
+    try:
+        mod = modositva()
+    except Exception as e:
+        # A honlap nem válaszol: nem próbálkozunk a többi oldallal, minden adat a régi marad.
+        print('NEM ELÉRHETŐ  a kari honlap, minden adat a régi marad (%s)' % e)
+        # Csak akkor legyen piros a futás, ha ez már másfél napja tart, és akkor is naponta egyszer.
+        t = dt.datetime.fromisoformat(old['ellenorizve']) if old.get('ellenorizve') else None
+        sys.exit(1 if not t or (now - t > dt.timedelta(hours=36) and now.hour == 8) else 0)
+    try:
+        mod.update(modositva(FELV))
+    except Exception:
+        mod[OLDALAI['pontszabaly'][0]] = olv.get('pontszabaly', [''])[0]
+    teljes = os.environ.get('TELJES') == '1' or olv.get('nap') != now.date().isoformat()
     for n, fn in PARTS.items():
         p = new['reszek'].get(n)
+        ido = [mod.get(s, '') for s in OLDALAI.get(n, [])]
+        if p is not None and n not in ok and not teljes and ido and all(ido) and olv.get(n) == ido:
+            new['olvasva'][n] = ido
+            continue
         try:
             v = fn(None if n in ok else p)
         except Exception as e:  # egy hibás rész nem állíthatja meg a többit
+            if isinstance(e, Elerhetetlen):
+                rep.append('NEM ELÉRHETŐ  %s: %s' % (n, e))
+                if n in old.get('hibak', {}): new['hibak'][n] = old['hibak'][n]
+                continue
             new['hibak'][n] = str(e) if isinstance(e, Hiba) else 'nem olvasható (%s)' % type(e).__name__
             rep.append('MARAD A RÉGI  %s: %s' % (n, new['hibak'][n]))
             continue
         rep.append(('frissült      ' if v != p else 'változatlan   ') + n)
         new['reszek'][n] = v
+        if ido: new['olvasva'][n] = ido
     try:
-        new['oldalak'] = oldalak()
+        new['oldalak'] = oldalak(old.get('oldalak', {}), mod, olv.get('oldalak', {}), teljes)
+        new['olvasva']['oldalak'] = {s: mod.get(s, '') for s in WATCH}
     except Exception as e:
-        new['hibak']['oldalak'] = str(e)[:200]
+        new['olvasva']['oldalak'] = olv.get('oldalak', {})
+        if not isinstance(e, Elerhetetlen): new['hibak']['oldalak'] = str(e)[:200]
+        rep.append('NEM ELÉRHETŐ  figyelt oldalak: %s' % str(e)[:200])
+    new['olvasva']['nap'] = now.date().isoformat()
     # Az appban lévő kézi összefoglalók alapja
     seen = json.loads((pathlib.Path(__file__).parent / 'ellenorzott.json').read_text() or '{}') if (pathlib.Path(__file__).parent / 'ellenorzott.json').exists() else {}
     for s, (h, d, *_) in new['oldalak'].items():
@@ -453,11 +511,10 @@ def main():
     # Változás nélkül naponta egyszer írjuk újra, hogy látszódjon a legutóbbi ellenőrzés napja.
     if not same or old.get('ellenorizve', '')[:10] != now.date().isoformat():
         t = f.with_suffix('.tmp'); t.write_text(json.dumps(new, ensure_ascii=False, separators=(',', ':'))); os.replace(t, f)
+    rep.append('%d kérés, %s' % (KERES[0], 'teljes olvasás' if teljes else 'csak a változások'))
     print('\n'.join(rep))
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as g: g.write('```\n' + '\n'.join(rep) + '\n```\n')
-    # Ha semmi sem olvasható, a futás legyen piros, hogy értesítés menjen róla.
-    sys.exit(1 if len([p for p in PARTS if p in new['hibak']]) == len(PARTS) else 0)
 
 
 if __name__ == '__main__':
