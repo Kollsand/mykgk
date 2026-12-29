@@ -1,4 +1,4 @@
-# MyKGK 0.14
+# MyKGK 0.15
 
 Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -39,7 +39,7 @@ A `frissito/frissit.py` a kari honlap nyilvános adataiból írja a `web/adatok.
 A nyilvános oldal `noindex` jelzéssel készül, így a keresők nem veszik fel. Ezt a `src/build.py` teszi bele.
 
 ## GitHub: időzített futás és nyilvános cím
-Tároló: `kollsand/kgk-iranytu`, cím: https://kollsand.github.io/kgk-iranytu/ (`src/cim.txt`).
+Tároló: `kollsand/mykgk`, cím: https://kollsand.github.io/mykgk/ (`src/cim.txt`).
 1. Csak a `.gitignore` szerint engedett fájlok kerüljenek fel. Az aláírókulcs és az APK soha.
 2. Settings > Pages > Source: GitHub Actions.
 3. Actions > Adatfrissítés > Run workflow. A 2. lépés nélkül csak az adatfájl frissül. Utána háromóránként magától fut.
