@@ -303,18 +303,112 @@ def zarva(prev):
     return prev or []
 
 
+def hataridok(prev):
+    """Egyedi határidők a kari oldalakról: [kezdet, vég, fajta, intézet, óra]. Ami lekerült a honlapról, innen is kimarad."""
+    out = []
+    LD = r'(\d{4})\. ?(%s) (\d{1,2})\.' % '|'.join(MON_LONG)
+
+    def add(m, i, kind, extra='', time=''):
+        d = dt.date(int(m[i]), MON_LONG[m[i + 1]], int(m[i + 2]))
+        w = re.match(r',? ?\(?(%s)' % '|'.join(DAYS), m.string[m.end():])
+        need(not w or d.weekday() == DAYS.index(w[1]), 'a nap neve nem egyezik: ' + m[0])
+        out.append([d.isoformat(), d.isoformat(), kind, extra, time])
+
+    t = '\n'.join(lines(page('szakmai-gyakorlat')))
+    m = re.search(r'záródolgozat feltöltési határidő\n' + LD, t)
+    if m:
+        q = re.match(r'[^\n]*?(\d\d:\d\d)', t[m.end():])
+        add(m, 1, 'foszk', '', q[1] if q else '')
+    s = page('zarovizsga')
+    for _, rows in tables(s):
+        for c in rows:
+            m = len(c) > 1 and re.search(r'\((KPSZI|MMMI|DIGI)\)', c[0])
+            d = m and re.search(LD, c[1])
+            if d and re.search(r'(\d\d)[.:](\d\d)', c[1][d.end():]):
+                q = re.search(r'(\d\d)[.:](\d\d)', c[1][d.end():])
+                add(d, 1, 'zvtaj', m[1], q[1] + ':' + q[2])
+    m = re.search(r'Záróvizsga időszak:\n(\d{4})\. (%s) (\d{1,2})\.[^–\n]*– (%s) (\d{1,2})\.' % (('|'.join(MON_LONG),) * 2), '\n'.join(lines(s)))
+    if m:
+        a, b = dt.date(int(m[1]), MON_LONG[m[2]], int(m[3])), dt.date(int(m[1]), MON_LONG[m[4]], int(m[5]))
+        need(0 < (b - a).days < 40, 'hibás záróvizsga-időszak')
+        out.append([a.isoformat(), b.isoformat(), 'zv', '', ''])
+    kind = ''
+    for _, rows in tables(page('tanulmanyi-iroda/formanyomtatvanyok')):
+        for c in rows:
+            x = ' '.join(c).lower()
+            if 'tagozatváltási kérelem' in x: kind = 'tagozat'
+            elif 'befogadtatási' in x and 'erasmus' in x: kind = 'erasmus'
+            elif len(c) > 1: kind = ''
+            for y, h, d in re.findall(r'(\d{4}/\d\d/[12]) félévre: (\d{4}\.\d\d)\.(\d\d)', ' '.join(c)):
+                if kind:
+                    d = dt.date(int(h[:4]), int(h[5:]), int(d)).isoformat()
+                    out.append([d, d, kind, y, ''])
+    need(out, 'egyetlen határidő sem olvasható')
+    return sorted(out)
+
+
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
-         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva}
+         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok}
+
+
+def inline(s):
+    """Szöveg és biztonságos linkek listája; más HTML nem marad benne."""
+    out = []
+    for x in re.split(r'(<a\b[^>]*>[\s\S]*?</a>)', s):
+        t = clean(x)
+        if not t: continue
+        h = re.match(r'<a\b[^>]*?href="([^"]+)"', x)
+        u = html.unescape(h[1]).strip() if h else ''
+        if u.startswith('/') and not u.startswith('//'): u = BASE + u[1:]
+        u = re.sub(r'^http://(?=[a-z.]*uni-obuda\.hu)', 'https://', u).replace(' ', '%20')
+        if re.fullmatch(r'(https://|mailto:|tel:)[^\s<>"\'`]{3,1500}', u): out.append([t[:300], u])
+        elif out and isinstance(out[-1], str): out[-1] += ' ' + t
+        else: out.append(t)
+    return [x[:4000] if isinstance(x, str) else x for x in out]
+
+
+def szoveg(s):
+    """Az eredeti oldal tagolt szövege: ['h', …] cím, ['p', …] bekezdés, ['l', …] felsorolás, ['t', cellák…] táblázatsor."""
+    m = re.search(r'<main[\s\S]*?</main>', s); s = m[0] if m else s
+    s = re.sub(r'<(script|style|nav|svg|form|aside)\b[\s\S]*?</\1>|<h1[\s\S]*?</h1>|<!--[\s\S]*?-->', '', s)
+    out = []
+
+    def text(x):
+        for m in re.finditer(r'<(h[2-6]|li)\b[^>]*>([\s\S]*?)(?=</\1>|<li\b|<[uo]l\b)|((?:(?!<h[2-6]\b|<li\b)[\s\S])+)', x):
+            if m[1]:
+                i = inline(m[2])
+                if i: out.append(['l' if m[1] == 'li' else 'h'] + i)
+            else:
+                for q in re.split(r'<br[^>]*>|</?(?:p|div|figure|section|h\d|ul|ol|hr)\b[^>]*>', m[3]):
+                    i = inline(q)
+                    if i: out.append(['p'] + i)
+    pos = 0
+    for t in re.finditer(r'<table[\s\S]*?</table>', s):
+        text(s[pos:t.start()]); pos = t.end()
+        span = 0
+        for r in re.split(r'<tr\b[^>]*>', t[0])[1:]:
+            c = re.findall(r'<t[dh]\b([^>]*)>([\s\S]*?)</t[dh]>', r)
+            cells = [x for x in (inline(re.sub(r'<br[^>]*>', ' ', b)) for _, b in c) if x]
+            if span > 0 and out and out[-1][0] == 't':  # az előző sor összevont cellájához tartozik
+                out[-1] += cells
+            elif cells: out.append(['t'] + cells)
+            k = re.search(r'rowspan="(\d+)"', c[0][0]) if c else None
+            span = int(k[1]) - 1 if k else span - 1
+    text(s[pos:])
+    for i, b in enumerate(out):
+        if b[:2] == ['h', 'Elérhetőség'] or (b[0] != 't' and isinstance(b[1], str) and b[1].startswith('Óbudai Egyetem | Keleti')): return out[:i]
+    return out
 
 
 def oldalak():
-    """Figyelt oldalak: a szöveg ujjlenyomata és a honlap szerinti módosítási dátum."""
+    """Figyelt oldalak: a szöveg ujjlenyomata, a honlap szerinti módosítási dátum és a tagolt eredeti szöveg."""
     mod = dict(re.findall(r'<loc>([^<]+)</loc>\s*<lastmod>(\d{4}-\d\d-\d\d)', get('page-sitemap.xml')))
     out = {}
     for s in WATCH:
-        L = lines(page(s))
-        need(len(L) > 8, 'üres oldal: ' + s)
-        out[s] = [hashlib.sha256('\n'.join(L).encode()).hexdigest()[:16], mod.get(BASE + s + '/', '')]
+        h = page(s)
+        L, B = lines(h), szoveg(h)
+        need(len(L) > 8 and len(B) > 5, 'üres oldal: ' + s)
+        out[s] = [hashlib.sha256('\n'.join(L).encode()).hexdigest()[:16], mod.get(BASE + s + '/', ''), B]
     return out
 
 
@@ -342,7 +436,7 @@ def main():
         new['hibak']['oldalak'] = str(e)[:200]
     # Az appban lévő kézi összefoglalók alapja
     seen = json.loads((pathlib.Path(__file__).parent / 'ellenorzott.json').read_text() or '{}') if (pathlib.Path(__file__).parent / 'ellenorzott.json').exists() else {}
-    for s, (h, d) in new['oldalak'].items():
+    for s, (h, d, *_) in new['oldalak'].items():
         if s in seen and seen[s] != h: rep.append('ÁTNÉZENDŐ     %s (módosult: %s)' % (s, d))
     same = {k: v for k, v in old.items() if k != 'ellenorizve'} == {k: v for k, v in new.items() if k != 'ellenorizve'}
     # Változás nélkül naponta egyszer írjuk újra, hogy látszódjon a legutóbbi ellenőrzés napja.

@@ -3,8 +3,8 @@ import pathlib,json,base64,hashlib,re
 d=pathlib.Path(__file__).parent;o=d.parent;w=o/'web';w.mkdir(exist_ok=True)
 s=(d/'app.html').read_text()
 nev=json.loads((d/'nev.json').read_text());HU,EN=nev['hu'],nev['en']
-assert all(0<len(x)<31 and not set(x)&set('<>&"\'\\`{}') for x in (HU,EN))
-s=s.replace('{{NEV}}',HU).replace('{{NAME}}',EN)
+assert all(0<len(x)<31 and not set(x)&set('<>&"\'\\`{}') for x in nev.values())
+s=s.replace('{{NEV}}',HU).replace('{{NAME}}',EN).replace('{{SZLOGEN}}',nev['szlogen_hu']).replace('{{SLOGAN}}',nev['szlogen_en'])
 cim=(d/'cim.txt').read_text().strip()
 assert not cim or cim.startswith('https://') and cim.endswith('/')
 s=s.replace("/*SITE*/''",json.dumps(cim))
@@ -15,7 +15,7 @@ for f in ('slider2.jpg','mi.jpg','suli.jpg'):
 (o/'proba.html').write_text(s.replace('<!--HOSTED-->\n',''))
 head='''<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#08265b"><meta name="apple-mobile-web-app-title" content="%s">'''%HU
 h=s.replace('<!--HOSTED-->',head);(w/'index.html').write_text(h)
-(w/'manifest.webmanifest').write_text(json.dumps({"id":"./","name":HU,"short_name":HU,"lang":"hu","start_url":"./","scope":"./","display":"standalone","background_color":"#08265b","theme_color":"#08265b","icons":[{"src":f"icon-{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":p} for n in (192,512) for p in ("any","maskable")]},ensure_ascii=False,indent=1))
+(w/'manifest.webmanifest').write_text(json.dumps({"id":"./","name":HU+" – "+nev["szlogen_hu"],"short_name":HU,"lang":"hu","start_url":"./","scope":"./","display":"standalone","background_color":"#08265b","theme_color":"#08265b","icons":[{"src":f"icon-{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":p} for n in (192,512) for p in ("any","maskable")]},ensure_ascii=False,indent=1))
 v=hashlib.sha1(h.encode()).hexdigest()[:8]
 (w/'sw.js').write_text('''const C='kgk-%s',F=['./','adatok.json','manifest.webmanifest','icon-192.png','icon-512.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));

@@ -1,4 +1,4 @@
-# KGK Iránytű 0.13
+# MyKGK 0.14
 
 Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -8,7 +8,7 @@ Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obud
 - `android/`: APK és forrása. `ios/`: Xcode 16 projekt.
 
 ## Névváltás
-A nevet egyetlen helyen kell átírni: `src/nev.json` (`hu` és `en`). Az összeállítás innen viszi a webre, az ikonfeliratba, a QR-oldalra, az Androidba és az iOS-be. A webcím és a QR-kód nem változik. Az APK-t és az iOS-appot ilyenkor újra kell készíteni. A telepített webes ikon felirata a telefontól függően csak újbóli hozzáadás után változik.
+A nevet egyetlen helyen kell átírni: `src/nev.json` (név és szlogen, magyarul és angolul). Az összeállítás innen viszi a webre, az ikonfeliratba, a QR-oldalra, az Androidba és az iOS-be. A webcím és a QR-kód nem változik. Az APK-t és az iOS-appot ilyenkor újra kell készíteni. A telepített webes ikon felirata a telefontól függően csak újbóli hozzáadás után változik.
 
 ## Módosítás után
 1. `python3 src/build.py` újraírja a `proba.html`-t és a `web/` mappát.
@@ -31,8 +31,9 @@ A `frissito/frissit.py` a kari honlap nyilvános adataiból írja a `web/adatok.
 | Igazgatási szünet | hírcsatorna |
 
 - Hibás vagy gyanús adatnál a korábbi marad, és a futás jelentésében megjelenik. Már közölt díj megváltozását mindig embernek kell jóváhagynia: `--elfogad dijak`.
-- Az app nyolc tudnivaló-oldala kézzel írt összefoglaló. Ezeket nem írja át a program, de ha a forrásoldal szövege változik, az app figyelmeztetést tesz a lap tetejére. Átírás után a `frissito/ellenorzott.json` ujjlenyomatait is frissíteni kell a `web/adatok.json` `oldalak` részéből.
-- Kézzel gondozott még: `FIX` (egyedi határidők), `GUIDES` (tudnivalók), a képzések listája, Educatio, pontszámítás.
+- A nyolc tudnivaló-oldalon rövid összefoglaló áll, alatta kinyitható a honlap teljes, friss szövege. Ha a forrásoldal változik, az app az összefoglaló helyett rögtön a friss eredetit mutatja. Az összefoglaló (`GUIDES` az `app.html`-ben) átírása után a `frissito/ellenorzott.json` ujjlenyomatát a `web/adatok.json` `oldalak` részéből kell frissíteni, ettől jelenik meg újra.
+- Az egyedi határidők is a honlapról jönnek; ami onnan lekerül, az az appból is.
+- Kézzel gondozott még: a képzések listája, Educatio, pontszámítás.
 - A honlap WordPress API-ja zárt, nem használjuk.
 
 A nyilvános oldal `noindex` jelzéssel készül, így a keresők nem veszik fel. Ezt a `src/build.py` teszi bele.
