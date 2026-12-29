@@ -250,6 +250,7 @@ def dijak(prev):
         # Az alapszak levelező táblázata az angol nyelvűek után áll; a magyar képzéshez tartozik.
         if p == ['Gazdálkodási és menedzsment (angol nyelven)'] and t == 'levelező':
             p, eng = ['Gazdálkodási és menedzsment BA', 'Kereskedelem és marketing BA'], False
+        if eng and t != 'nappali': continue  # nem lesz angol levelező képzés; a honlap régi díjsorai kimaradnak
         try: n = [next(k for k in NM if x.startswith(k)) for x in p]
         except StopIteration: raise Hiba('ismeretlen képzés: ' + '; '.join(p))
         need(n, 'képzés nélküli díjtábla')
@@ -261,6 +262,7 @@ def dijak(prev):
     if prev:
         new = {x[0]: x[2] for x in out}
         for n, _, y in prev:
+            if 'angolul' in n and not n.endswith('nappali'): continue
             need(n in new, 'eltűnt képzés: ' + n)
             for k, v in y.items():
                 need(k in new[n], 'eltűnt díjév: %s %s' % (n, k))

@@ -1,4 +1,4 @@
-# MyKGK 0.17
+# MyKGK 0.18
 
 Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
