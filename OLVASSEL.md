@@ -1,4 +1,4 @@
-# MyKGK 0.22
+# MyKGK 0.23
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -60,6 +60,10 @@ Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített pró
 ## KGK Karrier gomb
 
 Az állásportál indulásáig a gomb „Hamarosan indul · tesztüzem” jelzéssel az appon belül nyit tájékoztatót, a portálra nem visz. Induláskor: `src/kapcsolok.json`, `"karrier": "el"`, utána `build.py`, `linklista.py`, új APK. A frissítő jelez, ha a tesztfelirat eltűnik a portálról. A partneri jelentkezés címét nem linkeljük.
+
+## Játék
+
+Az „Indítsd el a céged!” (`#jatek`) nyolc döntésből áll, a négy válasz sorrendben a négy alapszak (gm, gi, km, mm) szemléletét követi. A szakok leírása a kari honlap képzési céljaira épül, a történet és a számok kitaláltak. A szövegek a `src/app.html` `GAME`, `GAME_LUCK` és `GAME_END` részében vannak.
 
 ## iOS
 Mac nélkül is fordítható: Actions > iOS-próba > Run workflow. Ez aláírás nélkül lefordítja, elindítja a szimulátorban, és a képernyőképet az `ios-kep` ágra teszi. iOS 17 kell hozzá. Natív részek: értesítés a határidők előtt, naptárba mentés, megosztás, „Következő határidő” widget. Az áruházi szöveg, az ellenőrzőlista és a TestFlight lépései: `ios/ARUHAZ.md`.
