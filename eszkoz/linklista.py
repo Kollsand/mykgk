@@ -9,7 +9,8 @@ from playwright.sync_api import sync_playwright
 o = pathlib.Path(__file__).resolve().parent.parent
 with sync_playwright() as p:
     b = p.chromium.launch(**({'executable_path': sys.argv[1]} if len(sys.argv) > 1 else {}))
-    g = b.new_page(); g.goto((o / 'proba.html').as_uri()); L = set()
+    g = b.new_page(); g.route('**/adatok.json', lambda r: r.abort())  # a frissebb adat visszahozná a honlapszövegek linkjeit
+    g.goto((o / 'proba.html').as_uri()); L = set()
     g.evaluate("LIVE={...LIVE,oldalak:{}}")
     grab = lambda: L.update(g.evaluate("[...document.querySelectorAll('a[href]')].flatMap(a=>[a.dataset.src||'',a.dataset.src?'':a.getAttribute('href')])"))
     for lang in 0, 1:
