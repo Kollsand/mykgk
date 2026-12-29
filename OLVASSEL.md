@@ -1,4 +1,4 @@
-# MyKGK 0.19
+# MyKGK 0.20
 
 Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -57,9 +57,9 @@ Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített pró
 - Új oldalról vagy menüpontról csak jelzés készül (`frissito/ismert.json` tárolja a már ismerteket), az appba magától nem kerül be.
 - Ha egyszerre sok link tűnik el, semmi nem változik, csak jelzés készül.
 
-## Kikapcsolt gomb: KGK Karrier
+## KGK Karrier gomb
 
-Az állásportál gombja kész, de nem jelenik meg, amíg az oldal tesztfelület. Élesítés: `src/kapcsolok.json`, `"karrier": "be"`, utána `build.py` és `linklista.py`. A frissítő jelez, ha a tesztfelirat eltűnik az oldalról.
+Az állásportál indulásáig a gomb „Hamarosan indul · tesztüzem” jelzéssel az appon belül nyit tájékoztatót, a portálra nem visz. Induláskor: `src/kapcsolok.json`, `"karrier": "el"`, utána `build.py`, `linklista.py`, új APK. A frissítő jelez, ha a tesztfelirat eltűnik a portálról. A partneri jelentkezés címét nem linkeljük.
 
 ## iOS
 Mac nélkül is fordítható: Actions > iOS-próba > Run workflow. Ez aláírás nélkül lefordítja, elindítja a szimulátorban, és a képernyőképet az `ios-kep` ágra teszi. iOS 17 kell hozzá. Natív részek: értesítés a határidők előtt, naptárba mentés, megosztás, „Következő határidő” widget. Az áruházi szöveg, az ellenőrzőlista és a TestFlight lépései: `ios/ARUHAZ.md`.

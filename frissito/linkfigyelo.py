@@ -129,9 +129,9 @@ def ujdonsag(mod, get, teljes, rep):
                     hol = [k for k, v in regi.get('menu', {}).items() if v == t]
                     if regi: rep.append('ÁTNÉZENDŐ     %s: %s, %s' % ('menüpont új címen' if hol else 'új menüpont', tiszta(t), tiszta(u)))
                     uj['menu'][u] = t
-    # Az állásportál gombja kikapcsolva vár, amíg az oldal tesztfelület. Ha a felirat eltűnik, egyszer jelzünk.
+    # Az állásportál gombja „Hamarosan indul” jelzéssel vár, amíg az oldal tesztfelület. Ha a felirat eltűnik, egyszer jelzünk.
     uj['karrier_teszt'] = regi.get('karrier_teszt', True)
-    if teljes and json.loads((HOL.parent / 'src/kapcsolok.json').read_text()).get('karrier') == 'ki':
+    if teljes and json.loads((HOL.parent / 'src/kapcsolok.json').read_text()).get('karrier') == 'hamarosan':
         try:
             h = get('karrier/')
             if 'Karrier' in h:
