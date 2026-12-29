@@ -18,7 +18,7 @@ with sync_playwright() as p:
         for v in g.evaluate('NAMES'):
             g.evaluate("v=>location.hash=v", v); g.wait_for_timeout(60); grab()
             for x in g.evaluate("[...document.querySelectorAll('#thesisCourse option')].map(x=>x.value)"): g.select_option('#thesisCourse', x); grab()
-    L |= set(g.evaluate("[...data.slice(0,DYN).map(d=>d[1]).filter(u=>typeof u==='string').map(u=>/^[a-z]+:/.test(u)?u:base+u+(u?'/':'')),...Object.values(EN)]"))
+    L |= set(g.evaluate("[...data.slice(0,DYN).map(d=>d[1]).filter(u=>typeof u==='string').map(u=>/^[a-z]+:/.test(u)?u:base+u+(u?'/':'')),...Object.values(EN),...Object.keys(EN_OUT),...Object.values(EN_OUT)]"))
     R = g.evaluate("JSON.stringify([LIVE.reszek.hirek,LIVE.reszek.hirek_en,LIVE.reszek.esemenyek])")
 L = {u.split('#')[0] for u in L if u.startswith('https://') and 'www.google.com/maps' not in u}
 B = 'https://kgk.uni-obuda.hu/'
