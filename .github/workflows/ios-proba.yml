@@ -25,14 +25,14 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -15
       - name: Indítás és képernyőkép
         run: |
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;t=[x for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];print(([x for x in t if 'Pro' in x['name'] and 'Max' not in x['name']] or t)[-1]['udid'])")
           xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" dd/Build/Products/Release-iphonesimulator/KGKIranytu.app
-          xcrun simctl launch "$id" hu.kgkiranytu.proba
-          sleep 25
-          mkdir kep && xcrun simctl io "$id" screenshot kep/ios-kezdolap.png
-          xcrun simctl openurl "$id" mykgk://felev; sleep 6
-          xcrun simctl io "$id" screenshot kep/ios-felev.png
+          mkdir kep
+          for o in kezdolap hallgatoknak felev; do
+            xcrun simctl launch --terminate-running-process "$id" hu.kgkiranytu.proba -oldal $o
+            sleep 20; xcrun simctl io "$id" screenshot kep/ios-$o.png
+          done
           ls dd/Build/Products/Release-iphonesimulator/KGKIranytu.app/PlugIns
           xcrun simctl list devices | grep "$id" | tee kep/eszkoz.txt
           # Még fut? Ha összeomlott volna, itt pirosra vált.

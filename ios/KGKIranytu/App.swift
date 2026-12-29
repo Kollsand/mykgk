@@ -5,7 +5,8 @@ import WebKit
 
 @main
 struct KGKIranytuApp: App {
-    @State private var page: String?
+    // Indításkor is kérhető oldal (-oldal felev), a képernyőképekhez.
+    @State private var page: String? = UserDefaults.standard.string(forKey: "oldal")
 
     var body: some Scene {
         WindowGroup {

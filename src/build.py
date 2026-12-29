@@ -7,6 +7,8 @@ assert all(0<len(x)<31 and not set(x)&set('<>&"\'\\`{}') for x in nev.values())
 s=s.replace('{{NEV}}',HU).replace('{{NAME}}',EN).replace('{{SZLOGEN}}',nev['szlogen_hu']).replace('{{SLOGAN}}',nev['szlogen_en'])
 # KGK Karrier: "hamarosan" = a gomb az appon belüli tájékoztatót nyitja, "el" = a portált.
 kar=json.loads((d/'kapcsolok.json').read_text())['karrier']; assert kar in('hamarosan','el')
+# A verziószám egy helyen él: android/AndroidManifest.xml.
+s=s.replace('{{VER}}',re.search(r'versionName="([\d.]+)"',(o/'android/AndroidManifest.xml').read_text())[1])
 assert s.count('/*KARRIER_EL*/false')==1
 s=s.replace('/*KARRIER_EL*/false','true' if kar=='el' else 'false')
 cim=(d/'cim.txt').read_text().strip()

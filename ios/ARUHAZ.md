@@ -47,7 +47,7 @@ Válasz: **Data Not Collected**. Adatvédelmi oldal: https://kollsand.github.io/
 | 5.1.1 Adatvédelem | Tájékoztató az appban és az adatlapon | Megvan, a láblécben. **Sándorra vár:** a kiadó neve és elérhetősége |
 | 5.1.1 Adattakarékosság | Csak a szükséges engedély | Naptárhoz nem kér hozzáférést, értesítéshez csak a kapcsolónál |
 | 5.2.1, 5.2.2 Mások neve és tartalma | A jogosult engedélye, kérésre bemutatva | **A Karra vár:** írásos engedély a KGK névhez, a kari adatokhoz és a képekhez. E nélkül nagy a visszadobás esélye. A legbiztosabb, ha az egyetem fejlesztői fiókjából megy ki. |
-| 2.2 Próbaváltozat | Próbaverzió nem mehet az áruházba, csak TestFlightra | **Engedély után:** a „Nem hivatalos próbaverzió” sáv és a „próba” felirat kivétele, 1.0-s verziószám |
+| 2.2 Próbaváltozat | Próbaverzió nem mehet az áruházba, csak TestFlightra | **Engedély után:** az „egyetem nem hagyta jóvá” sáv és a „béta” felirat kivétele, 1.0-s verziószám |
 | 2.1 Teljesség | Végleges, hibátlan app, élő linkek | A linkeket naponta ellenőrizzük. **Hátravan:** próba igazi iPhone-on |
 | 1.5 Elérhetőség | Támogatási oldal, ahol írni lehet | **Sándorra vár:** e-mail-cím a támogatáshoz |
 

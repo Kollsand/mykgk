@@ -1,6 +1,6 @@
-# MyKGK 0.20
+# MyKGK 0.21
 
-Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
+Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
 ## Mi hol van
 - `src/app.html`: az egyetlen szerkesztendő forrás. `src/map.json`: utcatérkép (© OpenStreetMap, Overture Maps).
