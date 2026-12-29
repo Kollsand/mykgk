@@ -1,10 +1,13 @@
 name: iOS-próba
 # Csak kézi indítással: aláírás nélkül lefordítja az appot szimulátorra, elindítja, és képet készít róla.
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      gep: { description: "Mac gép", default: macos-15 }
 permissions: { contents: read }
 jobs:
   szimulator:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.gep }}
     timeout-minutes: 30
     permissions: { contents: write }
     steps:
