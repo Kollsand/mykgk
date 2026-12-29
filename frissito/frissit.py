@@ -33,13 +33,13 @@ def need(ok, msg):
         raise Hiba(msg)
 
 
-def get(path):
-    url = BASE + path
+def get(path, base=BASE):
+    url = base + path
     for n in range(3):
         try:
             r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; tajekoztato-frissito)'})
             with urllib.request.urlopen(r, timeout=30) as f:
-                need(f.geturl().startswith(BASE), 'más címre irányít: ' + path)
+                need(f.geturl().startswith(base), 'más címre irányít: ' + path)
                 return f.read(8_000_000).decode('utf-8', 'replace')
         except OSError as e:
             err = e
@@ -347,8 +347,17 @@ def hataridok(prev):
     return sorted(out)
 
 
+def pontszabaly(prev):
+    """Az intézményi pontok szabályának ujjlenyomata. A pontlista az appban kézzel készült, ezért csak figyeljük."""
+    h = get('alapkepzes-alapszak-bsc/', 'https://felveteli.uni-obuda.hu/')
+    rows = [[r[0], r[1], r[2], r[3], r[5].lower()] for _, t in tables(h) for r in t if len(r) == 6 and r[3].replace('-', '').isdigit()]
+    top = re.findall(r'maximum \d+ pont', clean(h))
+    need(len(rows) > 90 and len(top) > 8, 'a ponttáblázatok nem olvashatók')
+    return hashlib.sha256(json.dumps([rows, top], ensure_ascii=False).encode()).hexdigest()[:16]
+
+
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
-         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok}
+         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'pontszabaly': pontszabaly}
 
 
 def inline(s):
@@ -438,6 +447,8 @@ def main():
     seen = json.loads((pathlib.Path(__file__).parent / 'ellenorzott.json').read_text() or '{}') if (pathlib.Path(__file__).parent / 'ellenorzott.json').exists() else {}
     for s, (h, d, *_) in new['oldalak'].items():
         if s in seen and seen[s] != h: rep.append('ÁTNÉZENDŐ     %s (módosult: %s)' % (s, d))
+    if seen.get('pontszabaly') and new['reszek'].get('pontszabaly', seen['pontszabaly']) != seen['pontszabaly']:
+        rep.append('ÁTNÉZENDŐ     intézményi pontok (felveteli.uni-obuda.hu): a pontszámító listáját is frissíteni kell')
     same = {k: v for k, v in old.items() if k != 'ellenorizve'} == {k: v for k, v in new.items() if k != 'ellenorizve'}
     # Változás nélkül naponta egyszer írjuk újra, hogy látszódjon a legutóbbi ellenőrzés napja.
     if not same or old.get('ellenorizve', '')[:10] != now.date().isoformat():

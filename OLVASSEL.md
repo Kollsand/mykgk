@@ -1,4 +1,4 @@
-# MyKGK 0.15
+# MyKGK 0.16
 
 Nem hivatalos próbaverzió, a MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -60,3 +60,6 @@ Mac, Xcode 16 és Apple fejlesztői fiók kell. Nyisd meg a `KGKIranytu.xcodepro
 
 ## Engedély
 Az egyetem nevének és arculatának nyilvános használatához a Kar jóváhagyása kell.
+
+## Intézményi pontok
+A pontszámító listája (`INST` az `src/app.html`-ben) az egyetem 2027-es táblázatából készült: https://felveteli.uni-obuda.hu/alapkepzes-alapszak-bsc/ . A frissítő figyeli a táblázat ujjlenyomatát (`pontszabaly`). Ha változik, az app figyelmeztet, és hibajegy nyílik. Ilyenkor javítsd a listát, majd írd át az ujjlenyomatot a `frissito/ellenorzott.json`-ban.
