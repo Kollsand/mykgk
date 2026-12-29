@@ -8,7 +8,8 @@ s=s.replace('{{NEV}}',HU).replace('{{NAME}}',EN).replace('{{SZLOGEN}}',nev['szlo
 # KGK Karrier: "hamarosan" = a gomb az appon belüli tájékoztatót nyitja, "el" = a portált.
 kar=json.loads((d/'kapcsolok.json').read_text())['karrier']; assert kar in('hamarosan','el')
 # A verziószám egy helyen él: android/AndroidManifest.xml.
-s=s.replace('{{VER}}',re.search(r'versionName="([\d.]+)"',(o/'android/AndroidManifest.xml').read_text())[1])
+ver=re.search(r'versionName="([\d.]+)"',(o/'android/AndroidManifest.xml').read_text())[1];s=s.replace('{{VER}}',ver)
+(w/'valtozat.json').write_text(json.dumps({'v':ver}))
 assert s.count('/*KARRIER_EL*/false')==1
 s=s.replace('/*KARRIER_EL*/false','true' if kar=='el' else 'false')
 cim=(d/'cim.txt').read_text().strip()
@@ -24,11 +25,11 @@ h=s.replace('<!--HOSTED-->',head);(w/'index.html').write_text(h)
 (w/'manifest.webmanifest').write_text(json.dumps({"id":"./","name":HU+" – "+nev["szlogen_hu"],"short_name":HU,"lang":"hu","start_url":"./","scope":"./","display":"standalone","background_color":"#08265b","theme_color":"#08265b","icons":[{"src":f"icon-{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":p} for n in (192,512) for p in ("any","maskable")]},ensure_ascii=False,indent=1))
 v=hashlib.sha1(h.encode()).hexdigest()[:8]
 (w/'sw.js').write_text('''const C='kgk-%s',F=['./','adatok.json','manifest.webmanifest','icon-192.png','icon-512.png'];
-addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
+addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kgk-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // Előbb a friss oldal, net nélkül a mentett.
 addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
- e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,k)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):Response.error()))))});
+ e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,k)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):Response.error()))))});
 '''%v)
 
 # A név az Android- és iOS-projektbe is innen kerül.

@@ -507,6 +507,11 @@ let installer=null,qrURL=hosted?SITE_URL||location.origin+location.pathname:''
 if(!qrURL)try{qrURL=localStorage.kgkUrl||''}catch{}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;if(page===18)render()})
 if(hosted&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
+// Ha a böngésző régi változatot őrzött meg, egyszer magától újratölt. Kitöltés vagy játék közben nem zavar.
+async function newer(){if(!hosted||document.hidden||[7,12,24].includes(page)||page===30&&G)return
+try{const v=(await(await fetch('valtozat.json',{cache:'no-store'})).json()).v;if(!v||v==='{{VER}}'||sessionStorage.mykgkUj===v)return
+sessionStorage.mykgkUj=v;await fetch('./',{cache:'reload'});location.reload()}catch{}}
+if(hosted){setTimeout(newer,0);document.addEventListener('visibilitychange',newer)}
 function privacyPage(){const b=(h,e,...p)=>'<div class="box"><h2>'+T(h,e)+'</h2>'+p.map(([x,y])=>'<p>'+T(x,y)+'</p>').join('')+'</div>'
 return '<h1>'+T('Adatvédelem','Privacy')+'</h1>'
 +b('Nem gyűjtünk rólad adatot','We do not collect data about you',['Nincs regisztráció, követés, hirdetés vagy látogatottságmérés az alkalmazásban.','The app has no registration, tracking, advertising or analytics.'],['Neptun-azonosítót és jelszót sosem kérünk. A Neptun, a Microsoft 365 és az E-learning gomb a hivatalos oldalt nyitja meg.','We never ask for your Neptun ID or password. The Neptun, Microsoft 365 and E-learning buttons open the official pages.'])

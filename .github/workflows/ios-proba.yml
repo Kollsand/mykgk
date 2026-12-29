@@ -39,6 +39,14 @@ jobs:
             done
             [ "$m" -gt 150000 ] || echo "::error::Üres maradt: $o"
           done
+          # Sötét módban, játék közben is: a szimulátoros csomag másolatában magától elindul a játék.
+          A=dd/Build/Products/Release-iphonesimulator/KGKIranytu.app
+          echo '<script>setTimeout(()=>{go(30);gameStart()},1500);setTimeout(()=>{gamePick(0)},45000)</script>' >> $A/index.html
+          xcrun simctl ui "$id" appearance dark
+          xcrun simctl terminate "$id" hu.kgkiranytu.proba || true
+          xcrun simctl install "$id" $A; xcrun simctl launch "$id" hu.kgkiranytu.proba
+          sleep 25; xcrun simctl io "$id" screenshot kep/ios-sotet-valasztas.png
+          sleep 40; xcrun simctl io "$id" screenshot kep/ios-sotet-eredmeny.png
           ls dd/Build/Products/Release-iphonesimulator/KGKIranytu.app/PlugIns
           xcrun simctl list devices | grep "$id" | tee kep/eszkoz.txt
           # Még fut? Ha összeomlott volna, itt pirosra vált.
