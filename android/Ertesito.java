@@ -26,8 +26,10 @@ public final class Ertesito extends JobService {
  /** Az oldal által küldött beállítás mentése. Ami ki van kapcsolva, arra nem indul semmi. */
  static void hataridok(Context c,JSONObject o){
   JSONArray l=o.optBoolean("be")?o.optJSONArray("lista"):null;
-  tar(c).edit().putString("lista",l==null?"[]":l.toString()).apply();
-  utemez(c,HATARIDO,l!=null&&l.length()>0);
+  JSONArray k=o.optBoolean("be")?o.optJSONArray("orak"):null;
+  tar(c).edit().putString("lista",l==null?"[]":l.toString()).putString("orak",k==null?"[]":k.toString()).commit();
+  utemez(c,HATARIDO,l!=null&&l.length()>0||k!=null&&k.length()>0);
+  ora(c);
  }
  static void hirek(Context c,JSONObject o){
   tar(c).edit().putString("hir",o.toString()).apply();
@@ -45,7 +47,7 @@ public final class Ertesito extends JobService {
  @Override public boolean onStartJob(JobParameters p){
   fut=new Thread(()->{
    boolean ujra=false;
-   try{if(p.getJobId()==HIR)hirNezes(hely(this),letolt(new JSONObject(tar(this).getString("hir","{}")).getString("url")),ZonedDateTime.now(BP));else hataridoNezes(hely(this),ZonedDateTime.now(BP));}
+   try{if(p.getJobId()==HIR)hirNezes(hely(this),letolt(new JSONObject(tar(this).getString("hir","{}")).getString("url")),ZonedDateTime.now(BP));else{ora(this);hataridoNezes(hely(this),ZonedDateTime.now(BP));}}
    catch(IOException e){ujra=true;}catch(Exception e){/* hibás adatnál a következő alkalom próbálja újra */}
    jobFinished(p,ujra);
   });fut.start();return true;
@@ -73,9 +75,36 @@ public final class Ertesito extends JobService {
    if(volt.contains(kulcs)){marad.add(kulcs);continue;}
    if(most.isBefore(nap.minusDays(1).atTime(9,0).atZone(BP)))continue;
    String t=x.optString("szoveg");if(ma.equals(nap))t=t.replaceFirst("^Holnap","Ma").replaceFirst("^Tomorrow","Today");
-   c.szol("hataridok",kulcs.hashCode(),x.getString("cim"),t,"hataridoim");marad.add(kulcs);n++;
+   c.szol("hataridok",kulcs.hashCode(),x.getString("cim"),t,x.optString("oldal","hataridoim"));marad.add(kulcs);n++;
   }
   c.ir("szolt",new JSONArray(marad).toString());return n;
+ }
+
+ /** Óra előtti jelzés: szól, ami esedékes, és beállítja a következőt. Újraindítás után is ez fut. */
+ public static final class Ora extends BroadcastReceiver{@Override public void onReceive(Context c,Intent i){ora(c);}}
+ static synchronized void ora(Context c){
+  long k=0;try{k=oraNezes(hely(c),ZonedDateTime.now(BP));}catch(Exception e){/* hibás adatnál nincs jelzés */}
+  AlarmManager m=c.getSystemService(AlarmManager.class);
+  // Pontos ébresztéshez külön engedély kellene. Az első tízperces ablakban szól, a második takarékos módban is.
+  for(int n=0;n<2;n++){
+   PendingIntent p=PendingIntent.getBroadcast(c,n,new Intent(c,Ora.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+   if(k==0)m.cancel(p);else if(n==0)m.setWindow(AlarmManager.RTC_WAKEUP,k,600000,p);else m.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,k,p);
+  }
+ }
+ /** 35 perccel az óra előttől az óra kezdetéig szól, mindegyikről egyszer. Eredmény: a következő jelzés ideje, vagy 0. */
+ static long oraNezes(Hely c,ZonedDateTime most)throws JSONException{
+  JSONArray l=new JSONArray(c.olvas("orak","[]")),v=new JSONArray(c.olvas("oraszolt","[]"));
+  Set<String> volt=new HashSet<>(),marad=new LinkedHashSet<>();for(int i=0;i<v.length();i++)volt.add(v.getString(i));
+  long kov=0;boolean szabad=c.szabad();
+  for(int i=0;i<l.length();i++){
+   JSONObject x=l.getJSONObject(i);ZonedDateTime a=LocalDateTime.parse(x.getString("kezdet")).atZone(BP),j=a.minusMinutes(35);String kulcs=x.getString("kezdet")+x.getString("cim");
+   if(!most.isBefore(a))continue;
+   if(most.isBefore(j)){long t=j.toInstant().toEpochMilli();if(kov==0||t<kov)kov=t;continue;}
+   if(!szabad)continue;
+   if(!volt.contains(kulcs))c.szol("orak",kulcs.hashCode(),x.getString("cim"),x.optString("szoveg"),"oraim");
+   marad.add(kulcs);
+  }
+  c.ir("oraszolt",new JSONArray(marad).toString());return kov;
  }
 
  /** Új hír vagy esemény esetén szól, hét nap alatt legfeljebb kétszer. A többi a következő értesítésbe kerül. */
@@ -98,7 +127,7 @@ public final class Ertesito extends JobService {
 
  private static void szol(Context c,String csatorna,int id,String cim,String szoveg,String oldal){
   NotificationManager m=c.getSystemService(NotificationManager.class);
-  m.createNotificationChannel(new NotificationChannel(csatorna,csatorna.equals("hirek")?"Hírek és események":"Határidők",NotificationManager.IMPORTANCE_DEFAULT));
+  m.createNotificationChannel(new NotificationChannel(csatorna,csatorna.equals("hirek")?"Hírek és események":csatorna.equals("orak")?"Óráim":"Határidők",NotificationManager.IMPORTANCE_DEFAULT));
   PendingIntent p=PendingIntent.getActivity(c,oldal.hashCode(),new Intent(c,MainActivity.class).putExtra("oldal",oldal).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_SINGLE_TOP|Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
   m.notify(id,new Notification.Builder(c,csatorna).setSmallIcon(c.getResources().getIdentifier("ertesites","drawable",c.getPackageName()))
    .setContentTitle(cim).setContentText(szoveg).setStyle(new Notification.BigTextStyle().bigText(szoveg)).setColor(0xff08265b).setAutoCancel(true).setContentIntent(p).build());

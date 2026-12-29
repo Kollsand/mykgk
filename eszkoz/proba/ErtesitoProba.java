@@ -24,5 +24,12 @@ public class ErtesitoProba{
   egy(0,Ertesito.hataridoNezes(c,t));egy(0,Ertesito.hataridoNezes(c,t.plusHours(12)));egy(1,Ertesito.hataridoNezes(c,t.plusHours(13)));egy(0,Ertesito.hataridoNezes(c,t.plusHours(14)));
   egy("hataridok|A|Holnap. X|hataridoim",c.k.get(0));egy(1,Ertesito.hataridoNezes(c,ZonedDateTime.of(2027,1,10,1,0,0,0,Ertesito.BP)));egy("hataridok|B|Ma. |hataridoim",c.k.get(1));
   egy(0,Ertesito.hataridoNezes(c,ZonedDateTime.of(2027,1,11,1,0,0,0,Ertesito.BP)));
+  c.k.clear();c.m.put("orak","[{kezdet:'2027-01-14T08:00',cim:'08:00 P',szoveg:'TA.2.14'},{kezdet:'2027-01-14T08:20',cim:'08:20 M',szoveg:''},{kezdet:'2027-03-29T10:00',cim:'10:00 S',szoveg:''}]");
+  ZonedDateTime o=ZonedDateTime.of(2027,1,14,8,0,0,0,Ertesito.BP);
+  egy(o.minusMinutes(35).toInstant().toEpochMilli(),Ertesito.oraNezes(c,o.minusDays(3)));egy(0,c.k.size());
+  egy(o.minusMinutes(15).toInstant().toEpochMilli(),Ertesito.oraNezes(c,o.minusMinutes(35)));egy("orak|08:00 P|TA.2.14|oraim",c.k.get(0));
+  Ertesito.oraNezes(c,o.minusMinutes(30));egy(1,c.k.size());Ertesito.oraNezes(c,o.minusMinutes(5));egy(2,c.k.size());
+  egy(ZonedDateTime.of(2027,3,29,9,25,0,0,Ertesito.BP).toInstant().toEpochMilli(),Ertesito.oraNezes(c,o.plusHours(1)));egy(2,c.k.size());
+  c.m.put("orak","[]");egy(0L,Ertesito.oraNezes(c,o));
   System.out.println(jo+" ellenőrzés rendben");}
 }

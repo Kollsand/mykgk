@@ -148,7 +148,7 @@ struct WebApp: UIViewRepresentable {
             present(UIActivityViewController(activityItems: [text], applicationActivities: nil))
         }
 
-        /// A határidő előtti napon 9 órára időzít, csak a telefonon. Engedélyt csak a kapcsoló megérintésekor kér.
+        /// A határidő előtti napon 9 órára, az órák elé fél órával időzít, csak a telefonon. Az iPhone legfeljebb 64 jelzést tárol, ezért a legközelebbiek kerülnek be. Engedélyt csak a kapcsoló megérintésekor kér.
         private func remind(_ body: [String: Any]) async -> String {
             let center = UNUserNotificationCenter.current()
             guard body["be"] as? Bool == true else { center.removeAllPendingNotificationRequests(); return "ok" }
@@ -157,6 +157,9 @@ struct WebApp: UIViewRepresentable {
             }
             guard await center.notificationSettings().authorizationStatus == .authorized else { return "tiltva" }
             center.removeAllPendingNotificationRequests()
+            var zone = Calendar(identifier: .gregorian)
+            zone.timeZone = TimeZone(identifier: "Europe/Budapest") ?? .current
+            var plan: [(at: Date, request: UNNotificationRequest)] = []
             for item in body["lista"] as? [[String: Any]] ?? [] {
                 guard let parts = Self.day(item["a"]), let date = Calendar.current.date(from: parts),
                       let before = Calendar.current.date(byAdding: .day, value: -1, to: date) else { continue }
@@ -166,9 +169,29 @@ struct WebApp: UIViewRepresentable {
                 content.title = item["cim"] as? String ?? ""
                 content.body = item["szoveg"] as? String ?? ""
                 content.sound = .default
-                try? await center.add(UNNotificationRequest(identifier: "\(content.title)-\(item["a"] ?? "")", content: content,
-                                                            trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+                if let target = item["oldal"] as? String { content.userInfo = ["oldal": target] }
+                plan.append((Calendar.current.date(from: when) ?? before,
+                             UNNotificationRequest(identifier: "\(content.title)-\(item["a"] ?? "")", content: content,
+                                                   trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))))
             }
+            for item in body["orak"] as? [[String: Any]] ?? [] {
+                guard let start = item["kezdet"] as? String, start.count == 16, let parts = Self.day(start.prefix(10).description),
+                      let hour = Int(start.dropFirst(11).prefix(2)), let minute = Int(start.suffix(2)) else { continue }
+                var local = parts
+                local.hour = hour
+                local.minute = minute
+                guard let at = zone.date(from: local)?.addingTimeInterval(-1800), at > Date() else { continue }
+                var when = zone.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                when.timeZone = zone.timeZone
+                let content = UNMutableNotificationContent()
+                content.title = item["cim"] as? String ?? ""
+                content.body = item["szoveg"] as? String ?? ""
+                content.sound = .default
+                content.userInfo = ["oldal": "oraim"]
+                plan.append((at, UNNotificationRequest(identifier: "ora-\(start)-\(content.title)", content: content,
+                                                       trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))))
+            }
+            for entry in plan.filter({ $0.at > Date() }).sorted(by: { $0.at < $1.at }).prefix(64) { try? await center.add(entry.request) }
             return "ok"
         }
 

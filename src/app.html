@@ -265,7 +265,7 @@ function thesisPage(){
 }
 
 const options=[libId,thesisId,3,1,0,2,4,5,6,7,14,15,16,17,18,19,20,21,28,30,31,32,33,alumni,neptunIndex,data.findIndex(a=>a[1]===portal),data.findIndex(a=>a[1]===11)]
-const STUDQ=[4,5,6,7],initial=()=>({role:0,course:'',mode:'',faculty:'',theme:'system',size:'normal',quick:[[3,1,0,2],[...STUDQ],[4,19,6,30],[alumni,21,30,3]],banner:true,news:true,inst:'',tema:true,zv:true,rem:[],hir:false,esem:false,ora:false})
+const STUDQ=[4,5,6,7],initial=()=>({role:0,course:'',mode:'',faculty:'',theme:'system',size:'normal',quick:[[3,1,0,2],[...STUDQ],[4,19,6,30],[alumni,21,30,3]],banner:true,news:true,inst:'',tema:true,zv:true,rem:[],hir:false,esem:false,ora:false,elott:false})
 let prefs=initial(),draft,personFav=[]
 prefs.role=student?1:0
 try{Object.assign(prefs,JSON.parse(localStorage.mykgk7||'{}'));personFav=JSON.parse(localStorage.mykgkTeachers||'[]').map(x=>typeof x==='number'?people[x]?.[0]:x).filter(Boolean)}catch{}
@@ -355,8 +355,8 @@ const itemText=x=>[english?x[3]:x[2],english?x[5]:x[4]]
 function toCalendar(i){const x=AGENDA[i],[n,t]=itemText(x);NATIVE.postMessage({t:'naptar',cim:'{{NEV}}: '+n,a:x[0],b:x[1],jegyzet:t||''})}
 function shareItem(i){const x=AGENDA[i],[n]=itemText(x),d=range(x[0],x[1]);NATIVE.postMessage({t:'megosztas',szoveg:n+': '+(english?translate(d):d)+(SITE_URL?'\n'+SITE_URL+'#felev':'')})}
 const remindItems=()=>{const n=bp().d,p=me();return[...(p?chosen(p,AGENDA,remCats(p)):[]).flatMap(x=>marks(x,english))].filter(m=>m.a>n).sort((a,b)=>a.a<b.a?-1:1).slice(0,40).map(m=>({cim:m.n,a:m.a,szoveg:(english?'Tomorrow. ':'Holnap. ')+m.t})).concat(hourItems(english))}
-async function remind(on,ask){if(!NATIVE)return;let r='';try{r=await NATIVE.postMessage({t:'emlekezteto',be:on,kerdez:!!ask,lista:on?remindItems():[]})}catch{}
-if(on&&r!=='ok'){if(!ask&&r!=='tiltva')return;prefs.remind=false;if(ask){prefs.rem=[];prefs.ora=false}if(ask)toast(deniedMsg())}else prefs.remind=on
+async function remind(on,ask){if(!NATIVE)return;let r='';try{r=await NATIVE.postMessage({t:'emlekezteto',be:on,kerdez:!!ask,lista:on?remindItems():[],orak:on?classItems():[]})}catch{}
+if(on&&r!=='ok'){if(!ask&&r!=='tiltva')return;prefs.remind=false;if(ask){prefs.rem=[];prefs.ora=prefs.elott=false}if(ask)toast(deniedMsg())}else prefs.remind=on
 persist();if((page>31&&page<35)&&ask)render()}
 const remindBox=()=>'<button class="howto" onclick="go(32)">'+icon(2)+' '+T('Saját határidők és emlékeztető','My deadlines and reminders')+' '+icon(5)+'</button>'
 en.Doktorandusz='PhD student'
@@ -392,7 +392,7 @@ const isLev=()=>{const m=modesOf(prefs.course);return kindOf(prefs.course)!=='s'
 function setMine(k,v){prefs[k]=v;if(k==='course'){prefs.mode=modesOf(v).includes(prefs.mode)?prefs.mode:'';prefs.inst=''}persist();render();syncRem()}
 const CATS={r:['Félévkezdés: tárgyfelvétel, regisztráció, befizetés','Start of semester: registration and payments'],e:['Vizsgaidőszak','Exam period'],t:['Szakdolgozati téma választása','Choosing a thesis topic'],z:['Szakdolgozat és záróvizsga','Thesis and final exam'],k:['Kérelmek: szakváltás, tagozatváltás, Erasmus','Requests: programme change, Erasmus']}
 const catsFor=p=>Object.keys(CATS).filter(c=>c==='t'?p.t:c==='z'?p.z:true),remCats=p=>catsFor(p).filter(c=>prefs.rem.includes(c))
-function syncRem(ask){if(!NATIVE)return;const p=me();remind(!!(p&&remCats(p).length)||prefs.ora,ask)}
+function syncRem(ask){if(!NATIVE)return;const p=me();remind(!!(p&&remCats(p).length)||prefs.ora||prefs.elott,ask)}
 function setRem(c,on){prefs.rem=prefs.rem.filter(x=>x!==c).concat(on?[c]:[]);persist();render();syncRem(on)}
 function minePage(){const n=bp().d,p=me(),c=prefs.course,l=dues(),ms=c?modesOf(c):[],is=p&&p.k!=='s'?instsOf(c):[]
 const sel=(label,key,items)=>'<label>'+label+'<select onchange="setMine(\''+key+'\',this.value)">'+items+'</select></label>',opt=(v,t,on)=>'<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>'
@@ -461,7 +461,7 @@ render();scrollTo(0,0);syncRem();toast(ok?T('Betöltve','Loaded'):T('Csak erre a
 catch(e){toast(e.message==='ures'?T('Ebben a fájlban nincs közelgő óra. A Neptunban válassz hosszabb időszakot.','This file has no upcoming classes. Choose a longer period in Neptun.'):T('Ez nem naptárfájl. A Neptunból .ics fájlt ments ki.','This is not a calendar file. Export an .ics file from Neptun.'))}}
 function pickHours(f){if(!f)return;if(f.size>5e6)return takeHours('');f.text().then(takeHours,()=>takeHours(''))}
 window.kgkFajl=takeHours
-function dropHours(){myHours={at:'',e:[]};prefs.ora=false;persist();try{localStorage.removeItem('mykgkOrak')}catch{};render();syncRem()}
+function dropHours(){myHours={at:'',e:[]};prefs.ora=prefs.elott=false;persist();try{localStorage.removeItem('mykgkOrak')}catch{};render();syncRem()}
 const loadBtn=t=>DROID?'<button class="pill" onclick="NATIVE.postMessage({t:\'fajl\'})">'+t+' '+icon(8)+'</button>':'<label class="pill">'+t+' '+icon(8)+'<input type="file" class="vh" accept=".ics,text/calendar" onchange="pickHours(this.files[0]);this.value=\'\'"></label>'
 const nowT=()=>{const b=bp();return b.d+'T'+String(b.m/60|0).padStart(2,'0')+':'+String(b.m%60).padStart(2,'0')}
 const roomOf=h=>(h.match(/\b(TA|TB|TC|TG|BA|BC|D|N)[. ]+(?:F[. ]*|\d[. ]+)?\d{1,3}(?:\/[A-Za-z])?/i)||[''])[0]
@@ -478,13 +478,23 @@ return '<button onclick="go('+(prefs.role===2?35:16)+')">'+(prefs.role===2?T('�
 +(myHours.e.length?(old?'<p class="warn">'+T('Több mint egy hónapja töltötted be. Ha változott az órarended, ments ki új fájlt a Neptunból.','You loaded this over a month ago. If your timetable has changed, export a new file from Neptun.')+'</p>':'')
 +(m[n]?'':title(T('Ma','Today'))+'<p>'+T('Ma nincs órád.','You have no classes today.')+'</p>')+k.slice(0,7).map(d=>title(dayName(d,n))+'<ol class="sem">'+m[d].map(hourRow).join('')+'</ol>').join('')
 +(k.length?'':'<p>'+T('Nincs több óra a betöltött fájlban.','There are no more classes in the loaded file.')+'</p>')
-+(NATIVE?'<div class="settings"><article class="box">'+tickBox(prefs.ora,'setHourRem(this.checked)',T('Szóljon előző nap reggel a másnapi órákról','Tell me the morning before about the next day’s classes'))+'</article></div>':'')
++(NATIVE?'<div class="settings"><article class="box">'+tickBox(prefs.elott,'setHourRem(\'elott\',this.checked)',T('Szóljon óra előtt, körülbelül fél órával','Remind me about half an hour before class'))+tickBox(prefs.ora,'setHourRem(\'ora\',this.checked)',T('Szóljon előző nap reggel a másnapi órákról','Tell me the morning before about the next day’s classes'))+'<p>'+(DROID?T('Ha a telefon takarékos módban van, az értesítés késhet.','Notifications may be late when the phone is saving battery.'):T('Nyisd meg az appot havonta legalább egyszer, hogy a későbbi órák is bekerüljenek.','Open the app at least once a month so that later classes are included.'))+'</p></article></div>':k.length?'<article class="box"><h2>'+T('Emlékeztető óra előtt','Reminder before class')+'</h2><p>'+T('Tedd át az óráidat a telefonod naptárába. Minden óra előtt fél órával jelez.','Add your classes to your phone’s calendar. It alerts you half an hour before each class.')+'</p><div class="acts"><button class="pill" onclick="hoursToCal()">'+T('Óráim a naptárba','Add classes to calendar')+' '+icon(2)+'</button></div><p>'+(APPLE?T('iPhone-on koppints a letöltött fájlra, és a Naptár megnyílik.','On iPhone, tap the downloaded file to open it in Calendar.'):T('Nyisd meg a letöltött fájlt a naptáraddal.','Open the downloaded file with your calendar.'))+'</p><p>'+T('Ha változik az órarended, a régi órákat a naptárból neked kell törölnöd.','If your timetable changes, you need to delete the old classes from the calendar yourself.')+'</p></article>':'')
 +'<article class="box"><p style="margin-top:0">'+'<span>'+T('Betöltve:','Loaded:')+'</span> <span>'+T(...fd(myHours.at,{year:'numeric',month:'short',day:'numeric'}))+'</span>'+'</p><p>'+T('A Neptunban később történt változás itt nem látszik, amíg újra be nem töltöd.','Later changes in Neptun do not appear here until you load the file again.')+'</p><div class="acts">'+loadBtn(T('Frissítés új fájlból','Update from a new file'))+'<button class="lnk" onclick="dropHours()">'+T('Óráim törlése','Delete my classes')+'</button></div></article>'
 :'<p>'+T('Egy pillantás, és tudod, mikor és hol van a következő órád.','See at a glance when and where your next class is.')+'</p><article class="box"><h2>'+T('Így töltsd be','How to load it')+'</h2><ol class="stepsk"><li>'+T('Lépj be a Neptunba, és nyisd meg a naptárat vagy az órarendet.','Sign in to Neptun and open the calendar or timetable.')+'</li><li>'+T('Keresd a naptár letöltését vagy az Outlook exportot, és válaszd ki az egész félévet.','Look for the calendar download or Outlook export, and choose the whole semester.')+'</li><li>'+T('Mentsd el az .ics fájlt, majd itt válaszd ki.','Save the .ics file, then choose it here.')+'</li></ol><div class="acts">'+loadBtn(T('Naptárfájl kiválasztása','Choose calendar file'))+'</div></article>')
 +title(T('Magától frissülő megoldás','The self-updating way'))+'<article class="box" style="margin-top:0"><p style="margin-top:0">'+T('Ha a Neptunban a naptár-feliratkozást választod, az óráid a telefonod saját naptárába kerülnek, és a változások is maguktól megjelennek. A naptárlinket ne add ki másnak, mert azzal bárki látja az órarendedet.','If you choose the calendar subscription in Neptun, your classes go into your phone’s own calendar and changes appear by themselves. Do not share the calendar link: anyone who has it can see your timetable.')+'</p></article>'
 +'<p style="margin-top:16px">'+T('Az órarended csak ezen az eszközön marad. Nem küldjük el sehova, és jelszót nem kérünk.','Your timetable stays on this device. We do not send it anywhere and never ask for a password.')+'</p>'}
-function setHourRem(v){prefs.ora=v;persist();render();syncRem(v)}
-const hourItems=en=>prefs.ora?Object.entries(byDay()).filter(([d])=>d>bp().d).slice(0,20).map(([d,l])=>({cim:en?'My classes':'Óráim',a:d,szoveg:(en?'Tomorrow. ':'Holnap. ')+l.map(x=>x[0].slice(11)+' '+x[2]+(x[3]?', '+x[3]:'')).join(' · ')})):[]
+// Óra előtti jelzés: az appok ebből időzítenek, böngészőben naptárfájl készül belőle, feltöltés nélkül.
+const nextHours=()=>{const n=nowT();return myHours.e.filter(x=>x[0]>n)},classItems=()=>prefs.elott?nextHours().slice(0,400).map(x=>({kezdet:x[0],cim:x[0].slice(11)+' '+x[2],szoveg:x[3]||(english?'Starts soon.':'Mindjárt kezdődik.')})):[]
+const utcMs=l=>{const g=Date.parse(l+':00Z');return 2*g-Date.parse(localTime(g)+':00Z')}
+function hoursIcs(){const z=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d+/g,''),q=t=>t.replace(/[\\,;]/g,'\\$&').replace(/\s+/g,' '),B=new TextEncoder,fold=l=>{let o='',n=0;for(const c of l){const k=B.encode(c).length;if(n+k>73){o+='\r\n ';n=1}o+=c;n+=k}return o},id=t=>{let h=5381;for(const c of t)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)}
+return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MyKGK//Oraim//HU','CALSCALE:GREGORIAN','METHOD:PUBLISH',...nextHours().flatMap(x=>{const a=utcMs(x[0]);let b=x[1]?utcMs(x[0].slice(0,11)+x[1]):a+45*6e4;if(b<=a)b+=864e5
+return['BEGIN:VEVENT','UID:'+z(a)+'-'+id(x[2]+x[5])+'@mykgk','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(a),'DTEND:'+z(b),'SUMMARY:'+q(x[2]),...(x[3]?['LOCATION:'+q(x[3])]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(x[2]),'TRIGGER:-PT30M','END:VALARM','END:VEVENT']}),'END:VCALENDAR',''].map(fold).join('\r\n')}
+function hoursToCal(){const f=new File([hoursIcs()],'oraim.ics',{type:'text/calendar'})
+// A főképernyőre tett iPhone-os változat nem tud fájlt letölteni, ott a megosztás visz a naptárhoz.
+if(APPLE&&standalone()&&navigator.canShare?.({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+function setHourRem(k,v){prefs[k]=v;persist();render();syncRem(v)}
+const hourItems=en=>prefs.ora?Object.entries(byDay()).filter(([d])=>d>bp().d).slice(0,20).map(([d,l])=>({oldal:'oraim',cim:en?'My classes':'Óráim',a:d,szoveg:(en?'Tomorrow. ':'Holnap. ')+l.map(x=>x[0].slice(11)+' '+x[2]+(x[3]?', '+x[3]:'')).join(' · ')})):[]
 // Oktatói oldal
 const staffDues=()=>{const n=bp().d,i=codes[prefs.faculty]||'';return AGENDA.filter(x=>x[1]>=n&&x.tag&&x.tag.c!=='k'&&(!x.tag.i||!i||x.tag.i===i)).sort((a,b)=>dueKey(a,n)<dueKey(b,n)?-1:1)}
 function staffPage(){const n=bp().d,l=staffDues()
