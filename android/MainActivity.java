@@ -67,6 +67,7 @@ public final class MainActivity extends Activity {
    try{JSONObject o=new JSONObject(s);
     switch(o.getString("t")){
      case "naptar":runOnUiThread(()->naptar(o));return "ok";
+     case "fajl":runOnUiThread(()->{try{startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),2);}catch(ActivityNotFoundException e){Toast.makeText(MainActivity.this,"Nincs megfelelő alkalmazás.",Toast.LENGTH_SHORT).show();}});return "ok";
      case "megosztas":runOnUiThread(()->indit(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,o.optString("szoveg")),null)));return "ok";
      case "emlekezteto":case "hirek":
       if(o.optBoolean("kerdez")&&!Ertesito.szabad(MainActivity.this)&&Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){
@@ -81,6 +82,14 @@ public final class MainActivity extends Activity {
   boolean szabad=Ertesito.szabad(this);
   if("hirek".equals(o.optString("t")))Ertesito.hirek(this,o);else Ertesito.hataridok(this,o);
   return szabad?"ok":"tiltva";
+ }
+ // A kiválasztott naptárfájl szövege csak az oldalnak megy át, az app nem másolja és nem küldi el.
+ @Override protected void onActivityResult(int k,int e,Intent i){
+  super.onActivityResult(k,e,i);if(k!=2||e!=RESULT_OK||i==null||i.getData()==null)return;
+  try(InputStream in=getContentResolver().openInputStream(i.getData());ByteArrayOutputStream b=new ByteArrayOutputStream()){
+   byte[] c=new byte[16384];int n;while((n=in.read(c))!=-1&&b.size()<5000000)b.write(c,0,n);
+   view.evaluateJavascript("window.kgkFajl&&kgkFajl("+JSONObject.quote(b.toString("UTF-8")).replace("\u2028","\\u2028").replace("\u2029","\\u2029")+")",null);
+  }catch(Exception x){Toast.makeText(this,"A fájl nem olvasható.",Toast.LENGTH_SHORT).show();}
  }
  @Override public void onRequestPermissionsResult(int k,String[] p,int[] e){
   if(var==null)return;String v=beallit(var);var=null;view.evaluateJavascript("window.kgkValasz&&kgkValasz('"+v+"')",null);

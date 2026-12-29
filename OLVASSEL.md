@@ -1,4 +1,4 @@
-# MyKGK 0.36
+# MyKGK 0.37
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -60,6 +60,13 @@ Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített pró
 ## KGK Karrier gomb
 
 Az állásportál indulásáig a gomb „Hamarosan indul · tesztüzem” jelzéssel az appon belül nyit tájékoztatót, a portálra nem visz. Induláskor: `src/kapcsolok.json`, `"karrier": "el"`, utána `build.py`, `linklista.py`, új APK. A frissítő jelez, ha a tesztfelirat eltűnik a portálról. A partneri jelentkezés címét nem linkeljük.
+
+## Oktatóknak és Óráim
+
+- `#oktatoi`: Mai óráim, belépések, féléves dátumok, hallgatói kérdések, szabályok. Az oktató szerepnél a kezdőlapon is ott vannak az órák.
+- `#oraim`: a Neptunból kimentett .ics fájlt olvassa be (`readIcs`), kizárólag a készüléken tárolja (`mykgkOrak`). A naptárlinket nem kérjük el, mert azzal bárki látná az órarendet, és egy weboldal nem is tudná beolvasni. A betöltött fájl nem frissül magától.
+- Az óbudai Neptun pontos menüpontját nem tudtuk ellenőrizni, a leírás a Neptun általános útmutatóira épül.
+- „Küldd el a hallgatónak”: minden nem személyes oldal alján link és QR-kód (`shareBox`, kivételek: `NOSHARE`).
 
 ## Játék
 
