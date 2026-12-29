@@ -49,6 +49,14 @@ Ha valamit át kell nézni, a tárolóban hibajegy nyílik „Átnézendő adat 
 ## Android
 Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített próba csak ugyanezzel a kulccsal frissíthető, ezért őrizd meg, de ne tedd nyilvánossá. A Google Playhez külön kiadói kulcs és AAB-csomag kell. Fizikai telefonon még nem lett kipróbálva.
 
+## Linkek és menüpontok figyelése
+
+- `frissito/linkek.json`: az app állandó linkjei. Appváltozás és `build.py` után frissítsd: `python3 eszkoz/linklista.py`.
+- Ami a honlap oldaltérképén szerepel, az él. A többit naponta egyszer nézzük meg, és azonnal, ha egy használt oldal eltűnik.
+- Ha a honlap véglegesen átirányít egy egyetemi címre, az app magától az újra visz. Ha egy oldal megszűnt, a legközelebbi meglévő főoldalra visz. Mindkettőről jelzés készül a tárolóban.
+- Új oldalról vagy menüpontról csak jelzés készül (`frissito/ismert.json` tárolja a már ismerteket), az appba magától nem kerül be.
+- Ha egyszerre sok link tűnik el, semmi nem változik, csak jelzés készül.
+
 ## iOS
 Mac, Xcode 16 és Apple fejlesztői fiók kell. Nyisd meg a `KGKIranytu.xcodeproj`-t, állítsd be a saját Team-et és azonosítót, majd Product > Archive és TestFlight. Még nem lett lefordítva.
 

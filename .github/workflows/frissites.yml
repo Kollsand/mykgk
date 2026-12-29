@@ -28,17 +28,20 @@ jobs:
       - name: Változás mentése
         id: m
         run: |
-          git add web/adatok.json
+          git add web/adatok.json frissito/ismert.json
           git diff --cached --quiet && exit 0
-          echo 'uj=igen' >> "$GITHUB_OUTPUT"
+          git diff --cached --quiet -- web/adatok.json || echo 'uj=igen' >> "$GITHUB_OUTPUT"
           git -c user.name='adatfrissito' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Friss adatok a kari honlapról'
           git push
       - name: Jelzés, ha valamit át kell nézni
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           grep -E '^(MARAD|ÁTNÉZENDŐ)' jelentes.txt > gond.txt || exit 0
-          n=$(gh issue list --state open --search 'Átnézendő adat in:title' --json number --jq length)
-          [ "$n" != 0 ] || gh issue create --title 'Átnézendő adat a kari honlapon' --body-file gond.txt
+          n=$(gh issue list --state open --search 'Átnézendő adat in:title' --json number --jq '.[0].number // empty')
+          if [ -z "$n" ]; then gh issue create --title 'Átnézendő adat a kari honlapon' --body-file gond.txt; exit; fi
+          # Nyitott jelzéshez csak azt írjuk hozzá, ami még nincs benne.
+          gh issue view "$n" --json body,comments --jq '.body, .comments[].body' | tr -d '\r' > eddig.txt
+          grep -vxFf eddig.txt gond.txt > ujgond.txt && gh issue comment "$n" --body-file ujgond.txt || true
       # Ha óránkénti futáskor nincs új adat, nincs mit újra közzétenni.
       - name: Weboldal összeállítása
         run: python3 src/build.py

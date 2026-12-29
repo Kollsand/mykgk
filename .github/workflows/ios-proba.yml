@@ -1,0 +1,37 @@
+name: iOS-próba
+# Csak kézi indítással: aláírás nélkül lefordítja az appot szimulátorra, elindítja, és képet készít róla.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  szimulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 src/build.py && xcodebuild -version
+      - name: Fordítás szimulátorra
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/KGKIranytu.xcodeproj -scheme KGKIranytu -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Fordítás telefonra, aláírás nélkül
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/KGKIranytu.xcodeproj -scheme KGKIranytu -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build | tail -15
+      - name: Indítás és képernyőkép
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([x['udid'] for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" dd/Build/Products/Release-iphonesimulator/KGKIranytu.app
+          xcrun simctl launch "$id" hu.kgkiranytu.proba
+          sleep 25
+          mkdir kep && xcrun simctl io "$id" screenshot kep/ios-kezdolap.png
+          xcrun simctl list devices | grep "$id" | tee kep/eszkoz.txt
+          # Még fut? Ha összeomlott volna, itt pirosra vált.
+          xcrun simctl spawn "$id" launchctl list | grep hu.kgkiranytu.proba
+      - name: Kép mentése az ios-kep ágra
+        run: |
+          cd kep && git init -q && git add . && git -c user.name='adatfrissito' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'iOS-képernyőkép'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/ios-kep

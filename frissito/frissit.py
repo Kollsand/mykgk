@@ -12,6 +12,8 @@ A TELJES=1 környezeti változó mindent újraolvastat. Csak a Python alapkönyv
 """
 import calendar, datetime as dt, email.utils, hashlib, html, json, os, pathlib, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import linkfigyelo
 
 BASE = 'https://kgk.uni-obuda.hu/'
 INT = 'intezetek/'
@@ -67,6 +69,8 @@ def get(path, base=BASE):
                 return KEZ[url]
         except OSError as e:
             err = e
+            if getattr(e, 'code', 500) in (404, 410):
+                raise Hiba('megszűnt vagy elköltözött az oldal: ' + path)
             if getattr(e, 'code', 500) < 500:  # 403, 404, 429: nem próbálkozunk tovább
                 break
     raise Elerhetetlen('nem érhető el: %s (%s)' % (path, getattr(err, 'code', type(err).__name__)))
@@ -517,7 +521,16 @@ def main():
     except Exception as e:
         new['olvasva']['oldalak'] = olv.get('oldalak', {})
         if not isinstance(e, Elerhetetlen): new['hibak']['oldalak'] = str(e)[:200]
-        rep.append('NEM ELÉRHETŐ  figyelt oldalak: %s' % str(e)[:200])
+        rep.append('%s  figyelt oldalak: %s' % ('NEM ELÉRHETŐ' if isinstance(e, Elerhetetlen) else 'MARAD A RÉGI', str(e)[:200]))
+    try:
+        new['linkek'] = linkfigyelo.linkek(old.get('linkek', {}), mod, get, now.date().isoformat(), os.environ.get('LINKEK') == '1', rep, KERES)
+    except Exception as e:
+        new['linkek'] = old.get('linkek', {})
+        rep.append('NEM ELÉRHETŐ  linkek: %s' % str(e)[:200])
+    try:
+        linkfigyelo.ujdonsag(mod, get, teljes, rep)
+    except Exception as e:
+        rep.append('NEM ELÉRHETŐ  menü: %s' % str(e)[:200])
     new['olvasva']['nap'] = now.date().isoformat()
     # Az appban lévő kézi összefoglalók alapja
     seen = json.loads((pathlib.Path(__file__).parent / 'ellenorzott.json').read_text() or '{}') if (pathlib.Path(__file__).parent / 'ellenorzott.json').exists() else {}

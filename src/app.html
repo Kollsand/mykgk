@@ -525,7 +525,10 @@ function localise(){
  const s=a.getAttribute('data-'+v);a.setAttribute(k,english?translate(s):s)
  }
 }
-function localLinks(){for(const a of document.querySelectorAll('a[href]')){const hu=a.dataset.src||a.getAttribute('href');if(!hu.startsWith(base))continue;a.dataset.src=hu;const k=hu.slice(base.length).replace(/\/$/,''),e=EN[k];a.href=english&&e?e:hu;a.toggleAttribute('data-hu',english&&!e&&!hu.includes('/en/'))}}
+// Elköltözött vagy megszűnt linkek a napi ellenőrzésből: csak egyetemi címre, vagy ugyanazon a gépen belülre mutathat.
+function moved(u){const[k,h]=u.split('#'),m=LIVE?.linkek?.csere,v=m&&Object.hasOwn(m,k)?m[k]:'';if(typeof v!=='string'||!v.startsWith('https://'))return u
+try{const n=new URL(v).hostname;return n==='uni-obuda.hu'||n.endsWith('.uni-obuda.hu')||n===new URL(k).hostname?v:u}catch{return u}}
+function localLinks(){for(const a of document.querySelectorAll('a[href]')){const hu=a.dataset.src||a.getAttribute('href');if(!hu.startsWith(base)){const m=moved(hu);if(m!==hu){a.dataset.src=hu;a.href=m}continue}a.dataset.src=hu;const k=hu.slice(base.length).replace(/\/$/,''),e=EN[k];a.href=moved(english&&e?e:hu);a.toggleAttribute('data-hu',english&&!e&&!hu.includes('/en/'))}}
 function setLanguage(value){
  english=value;document.documentElement.lang=value?'en':'hu'
  try{localStorage.mykgkLang=value?'en':'hu'}catch{}
