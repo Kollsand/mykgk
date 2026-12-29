@@ -27,9 +27,12 @@ DAYS = ['hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat', 'vas�
 
 
 FELV = 'https://felveteli.uni-obuda.hu/'
+TOVABB = ['termek-es-agilis-projektmenedzsment-szakiranyu-tovabbkepzes', 'executiv-mba-turnaround-menedzsment-szakiranyu-tovabbkepzes',
+          'innovativ-kkv-vezetes-szakiranyu-tovabbkepzes', 'vezetes-es-szervezetfejlesztesi-szaktanacsado-szakkozgazdasz-szakiranyu-tovabbkepzesi-szak']
 # Melyik rész melyik oldalakból készül. Ami itt nincs (hírek, események, szünet), az minden futáskor frissül.
 OLDALAI = {'menetrend': ['felevi-menetrend'], 'dijak': ['teritesi-dijak'], 'felfogadas': ['tanulmanyi-iroda'], 'oktatok': TEACH,
            'hataridok': ['szakmai-gyakorlat', 'zarovizsga', 'tanulmanyi-iroda/formanyomtatvanyok'],
+           'tovabbkepzes': ['tovabbkepzesek-es-mikrotanusitvanyok'] + TOVABB,
            'pontszabaly': [FELV + 'alapkepzes-alapszak-bsc']}
 SZUNET = 1.0  # másodperc két kérés között
 KEZ, KERES = {}, [0]
@@ -375,6 +378,19 @@ def hataridok(prev):
     return sorted(out)
 
 
+def tovabbkepzes(prev):
+    """A szakirányú továbbképzések munkarendje. Új képzésnél megáll, mert a listát az appban is bővíteni kell."""
+    van = set(re.findall(r'href="%s([a-z0-9-]*szakiranyu-tovabbkepz[a-z0-9-]*)/?"' % re.escape(BASE), page('tovabbkepzesek-es-mikrotanusitvanyok')))
+    need(len(van) > 2, 'nem olvasható a szakirányú továbbképzések listája')
+    need(van <= set(TOVABB), 'új szakirányú továbbképzés: ' + ', '.join(sorted(van - set(TOVABB))))
+    out = {}
+    for s in TOVABB:
+        m = next((m for m in (re.match(r'Munkarend (Levelező|Nappali)( – szombati oktatási napok)?$', l) for l in lines(page(s))) if m), None)
+        need(m, 'nincs vagy ismeretlen munkarend: ' + s)
+        out[s] = m[1] + (', szombati oktatás' if m[2] else '')
+    return out
+
+
 def pontszabaly(prev):
     """Az intézményi pontok szabályának ujjlenyomata. A pontlista az appban kézzel készült, ezért csak figyeljük."""
     h = get('alapkepzes-alapszak-bsc/', FELV)
@@ -385,7 +401,7 @@ def pontszabaly(prev):
 
 
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
-         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'pontszabaly': pontszabaly}
+         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly}
 
 
 def inline(s):

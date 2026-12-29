@@ -44,8 +44,10 @@ const data=[
 ['Termék- és agilis projektmenedzsment','termek-es-agilis-projektmenedzsment-szakiranyu-tovabbkepzes'],
 ['Executive MBA – turnaround menedzsment','executiv-mba-turnaround-menedzsment-szakiranyu-tovabbkepzes'],
 ['Innovatív kkv-vezetés','innovativ-kkv-vezetes-szakiranyu-tovabbkepzes'],
-['Vezetés- és szervezetfejlesztés','tovabbkepzesek-es-mikrotanusitvanyok']]
-function level(i){return i>40?'':i>=37?'Szakirányú továbbképzés':i>=34?'FOSZK':i>=12&&i<=13?'Mesterképzés':i>=8&&i<=11?'Alapképzés':''}
+['Vezetés- és szervezetfejlesztés','vezetes-es-szervezetfejlesztesi-szaktanacsado-szakkozgazdasz-szakiranyu-tovabbkepzesi-szak']]
+// munkarend a kari képzési oldalak és a díjtáblázat szerint; a szakirányú továbbképzéseké a honlapról frissül
+const MODE={},ENG=[];for(const i of[8,9,10,11,12,13])MODE[i]='Nappali és levelező';for(const i of[37,38,39,40])MODE[i]='Levelező, szombati oktatás'
+function level(i){return ENG.includes(i)?i<ENG[3]?'Alapképzés':'Mesterképzés':i>40?'':i>=37?'Szakirányú továbbképzés':i>=34?'FOSZK':i>=12&&i<=13?'Mesterképzés':i>=8&&i<=11?'Alapképzés':''}
 let fav=[],student=false,page=0,timer
 try{fav=JSON.parse(localStorage.kgkFav||'[]');student=localStorage.kgkRole==='1'}catch{}
 const neptunURL='https://neptun.uni-obuda.hu/ujhallgato/'
@@ -53,8 +55,8 @@ const neptunIndex=data.push(['Neptun – Hallgatói belépés',neptunURL,1])-1
 const portal='https://portal.office.com/',register='https://m365.uni-obuda.hu/',helpdesk='mailto:support@uni-obuda.hu',nepHelp='mailto:support@neptun.uni-obuda.hu'
 const guideURL='https://io.uni-obuda.hu/content/hallgat%C3%B3-vagyok-kaphatok-e-mail-c%C3%ADmet'
 const external=[neptunURL,portal,register,helpdesk,nepHelp,guideURL]
-const link=u=>external.includes(u)?'href="'+u+'" target="_blank" rel="noopener noreferrer"':'href="'+base+u+(u?'/':'')+(u==='tovabbkepzesek-es-mikrotanusitvanyok'?'#:~:text='+encodeURIComponent(data[40][0]):'')+'" target="_blank" rel="noopener"',openTag=(u,c)=>typeof u==='number'?'<button class="'+c+'" onclick="go('+u+')">':'<a class="'+c+'" '+link(u)+'>',end=u=>typeof u==='number'?'</button>':'</a>'
-function row(i){let [n,u,k,d,t]=data[i];if(page!==1&&level(i))t=level(i);if(i===40)t=(t?t+' · ':'')+'Kari összesítő';let s=fav.includes(i);return '<div class="row">'+openTag(u,'inner')+(d?'<span class="day" style="font-size:'+(d.length>2?14:19)+'px"><b>'+(data[i][6]||'JAN')+'</b>'+d+'</span>':typeof k==='string'?'<img class="thumb" src="'+k+'" alt="">':icon(typeof u==='number'?5:9))+'<span>'+n+(t?'<small>'+t+'</small>':'')+'</span>'+end(u)+'<button aria-label="Kedvenc: '+n+'" aria-pressed="'+s+'" class="save '+(s?'saved':'')+'" onclick="save('+i+',this)">'+icon(3)+'</button></div>'}
+const link=u=>external.includes(u)?'href="'+u+'" target="_blank" rel="noopener noreferrer"':'href="'+base+u+(u?'/':'')+'" target="_blank" rel="noopener"',openTag=(u,c)=>typeof u==='number'?'<button class="'+c+'" onclick="go('+u+')">':'<a class="'+c+'" '+link(u)+'>',end=u=>typeof u==='number'?'</button>':'</a>'
+function row(i){let [n,u,k,d,t]=data[i];if(level(i))t=[page!==1||ENG.includes(i)?level(i):'',MODE[i]].filter(Boolean).join(' · ');let s=fav.includes(i);return '<div class="row">'+openTag(u,'inner')+(d?'<span class="day" style="font-size:'+(d.length>2?14:19)+'px"><b>'+(data[i][6]||'JAN')+'</b>'+d+'</span>':typeof k==='string'?'<img class="thumb" src="'+k+'" alt="">':icon(typeof u==='number'?5:9))+'<span>'+n+(t?'<small>'+t+'</small>':'')+'</span>'+end(u)+'<button aria-label="Kedvenc: '+n+'" aria-pressed="'+s+'" class="save '+(s?'saved':'')+'" onclick="save('+i+',this)">'+icon(3)+'</button></div>'}
 const list=a=>'<div class="list">'+a.map(row).join('')+'</div>',title=(n,x='')=>'<div class="line"><h2>'+n+'</h2>'+x+'</div>',more=(n,p)=>'<button onclick="go('+p+')">'+n+' ›</button>',all=(n,u)=>'<a '+link(u)+'>'+n+' ↗</a>'
 function save(i,b){let on=!fav.includes(i);fav=on?[...fav,i]:fav.filter(x=>x!==i);let msg=on?'Mentve a kedvencek közé':'Eltávolítva';try{localStorage.kgkFav=JSON.stringify(fav.map(i=>i<DYN?i:data[i]))}catch{msg='Csak ebben a nézetben tárolható'}b.classList.toggle('saved',on);b.setAttribute('aria-pressed',on);if(page===3)render();clearTimeout(timer);document.querySelector('#toast').textContent=msg;timer=setTimeout(()=>document.querySelector('#toast').textContent='',1700)}
 data.push(['Microsoft 365 – M365 belépés',portal],['Informatikai útmutató – Neptun, M365, Teams, e-mail, jelszó',11],['M365 – Fiókigénylés és jelszómódosítás',register])
@@ -77,7 +79,7 @@ const articleIds=headlines.map(a=>{let i=data.findIndex(x=>x[1]===a[1]);if(i<0)r
 data[23][1]="esemenyek/kgk-nyilt-nap-cegleden";data[24][1]="esemenyek/online-felveteli-tajekoztato-a-kgk-n-mesterszakra-jelentkezok-reszere";data[24][4]='16:00–17:00 · Microsoft Teams'
 data.push(['Oktatók és fogadóórák',8],['Hírek és közlemények',9])
 const events=[22,23,24,25],students=[4,5,6,7,14,15,16,17,18,31,32,33],newsEn=[],newsIds=()=>english&&newsEn.length?newsEn:articleIds,newsBox=()=>title('Kari hírek',more('További hírek',9))+list(newsIds().slice(0,3))
-const groups=[['FOSZK',[34,35,36]],['Alapképzések',[8,9,10,11]],['Mesterképzések',[12,13]],['Szakirányú továbbképzések',[37,38,39,40]]]
+const groups=[['FOSZK',[34,35,36]],['Alapképzések',[8,9,10,11]],['Mesterképzések',[12,13]],['Angol nyelvű képzések',ENG],['Szakirányú továbbképzések',[37,38,39,40]]]
 function programs(){
 return '<h1>Képzések</h1><div class="tiles groups">'+groups.map(([name,ids],i)=>'<button class="tile" onclick="document.getElementById(\'group'+i+'\').scrollIntoView()"><b class="icon">'+ids.length+'</b>'+name+'</button>').join('')+'</div><button class="pill" onclick="go(7)">Pontszámítás '+icon(6)+'</button>'+groups.map(([name,ids],i)=>'<section id="group'+i+'">'+title(i?name:'Felsőoktatási szakképzések (FOSZK)')+list(ids)+'</section>').join('')+title('Jelentkezés')+list([0,2])}
 const numberField=(id,label,max=100,min=0,step=1)=>'<label>'+label+'<input type="number" id="'+id+'" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'" placeholder="'+min+'–'+max+'"></label>'
@@ -234,6 +236,7 @@ function libraryPage(){return '<h1>Könyvtár</h1>'+title('Keresés és olvasás
 function renderTemplates(id){
  if(templates[id])return list(templates[id])
  if([34,35,36].includes(+id))return '<div class="box"><h2>FOSZK · Záródolgozat</h2><p>A formai útmutatót a Szakmai gyakorlat oldalon keresd.</p></div>'+list([7])
+ if(ENG.includes(+id))return '<p>Az angol nyelvű képzések sablonja és bírálati szempontjai a kar angol oldalán vannak.</p>'+list([enThesis])
  if(id)return '<p>Ehhez a szakirányú továbbképzéshez nincs ellenőrzött sablon a listában. A képzés oldalán keresd a kapcsolattartót.</p>'+list([Number(id)])
  return '<p>Válassz szakot a sablon és a bírálati szempontok megjelenítéséhez.</p>'
 }
@@ -269,9 +272,12 @@ function persist(){try{localStorage.mykgk7=JSON.stringify(prefs);localStorage.kg
 function switchAudience(v){prefs.role=v?1:0;student=v;persist();render()}
 const selectField=(label,key,items,val=draft[key])=>'<label>'+label+'<select onchange="editPref(\x27'+key+'\x27,this.value)">'+items.map(([id,text])=>'<option value="'+id+'" '+(String(id)===String(val)?'selected':'')+'>'+text+'</option>').join('')+'</select></label>'
 function shortcutsEdit(){return draft.quick[draft.role].map((id,i)=>selectField((i+1)+'. gomb','q'+i,options.map(k=>[k,data[k][0]]),id)).join('')}
+const modesOf=i=>['Nappali','Levelező'].filter(m=>!MODE[i]||ENG.indexOf(+i)>2||MODE[i].toLowerCase().includes(m.toLowerCase()))
+function modeField(){const m=modesOf(draft.course);if(!m.includes(draft.mode))draft.mode='';return selectField('Munkarend','mode',[['','Nincs kiválasztva'],...m.map(x=>[x,x])])}
 function editPref(k,v){
  if(k.startsWith('q')){const a=draft.quick[draft.role],i=+k[1],j=a.indexOf(+v);if(j>=0)a[j]=a[i];a[i]=+v}
  else draft[k]=k==='role'?+v:v
+ if(k==='course')document.getElementById('modeBox').innerHTML=modeField()
  if(k==='role'||k.startsWith('q'))document.getElementById('picks').innerHTML=shortcutsEdit()
  paint(draft)
 }
@@ -281,7 +287,7 @@ function settings(){
  return `<div class="settings"><h1>Beállítások</h1><p>A választásaidat ezen az eszközön tároljuk. A profil a kezdőlapot alakítja, hozzáférést nem ad.</p>
  <div class="box"><h2>Saját profil</h2>${selectField('Kezdőnézet','role',profiles.map((n,i)=>[i,n]))}
  ${selectField('Képzés','course',[['','Nincs kiválasztva'],...courses])}
- ${selectField('Munkarend','mode',[['','Nincs kiválasztva'],['Nappali','Nappali'],['Levelező','Levelező']])}
+ <div id="modeBox">${modeField()}</div>
  ${selectField('Intézet az oktatókeresőben','faculty',[['','Mindhárom intézet'],...institutes.map((n,i)=>[i,codes[i]+' · '+n])])}</div>
  <div class="box"><h2>Megjelenés</h2><div class="prefgrid">${selectField('Téma','theme',[['system','Rendszer szerint'],['light','Világos'],['dark','Sötét']])}
  ${selectField('Betűméret','size',[['normal','Normál'],['large','Nagy'],['xl','Extra nagy']])}</div>
@@ -564,7 +570,11 @@ else html='<button onclick="go(2)">‹ Események</button><div class="box">'+(pa
 main.innerHTML=html+'<footer><span class="enNote">External pages and documents may be in Hungarian.<br><a href="https://kgk.uni-obuda.hu/en/home-english/" target="_blank" rel="noopener">KGK website in English ↗</a><br></span>'+all('kgk.uni-obuda.hu','')+' · {{NEV}} próba 0.17<br>'+T(...FRESH())+'<br>Óbudai Egyetem · Keleti Károly Gazdasági Kar<br><a href="mailto:info@kgk.uni-obuda.hu">info@kgk.uni-obuda.hu</a></footer>'
 if(page===18)drawQR();if(page===24)feeInit();if(page===8){document.getElementById('inst').value=prefs.faculty;showPeople()}if(page===7)compute();if(page===4){search('');document.querySelector('input').focus()}
 }
-function search(q){const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const terms=norm(q.trim()).replace(/kepzesek/g,'kepzes').split(/\s+/);let results=data.map((_,i)=>i).filter(i=>terms.every(term=>norm(data[i][0]+' '+translate(data[i][0])+' '+translate(level(i))+' '+level(i)+(level(i)==='FOSZK'?' felsőoktatási szakképzés ':' ')+(data[i][4]||'')+' '+(data[i][5]||'')+(i===5?' ti ügyintézés':'')).includes(term)));document.querySelector('section').innerHTML=results.length?list(results):'<p>Nincs találat. Próbálj rövidebb keresőszót.</p>'}
+function search(q){const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const terms=norm(q.trim()).replace(/kepzesek/g,'kepzes').split(/\s+/);let results=data.map((_,i)=>i).filter(i=>terms.every(term=>norm(data[i][0]+' '+translate(data[i][0])+' '+translate(level(i))+' '+level(i)+(level(i)==='FOSZK'?' felsőoktatási szakképzés ':' ')+(MODE[i]||'')+' '+translate(MODE[i]||'')+' '+(data[i][4]||'')+' '+(data[i][5]||'')+(i===5?' ti ügyintézés':'')).includes(term)));document.querySelector('section').innerHTML=results.length?list(results):'<p>Nincs találat. Próbálj rövidebb keresőszót.</p>'}
+/* ===== 0.17: angol nyelvű képzések ===== */
+for(const[i,u]of[[8,'ba'],[10,'cm-2'],[11,'em'],[13,'bd-2'],[12,'marketing-master']]){const k=data.push([data[i][0]+' (angol nyelven)','en/'+u,,,,'english idegen nyelvű külföldi'])-1;ENG.push(k);MODE[k]='Nappali';en[data[k][0]]=translate(data[i][0])+' (in English)'}
+const enThesis=resource('Angol nyelvű szakdolgozati sablon és nyomtatványok','en/thesis-information-recommended-thesis-topics-by-institutes/official-forms-for-thesis-work','Kari angol oldal')
+Object.assign(en,{'Angol nyelvű képzések':'Programmes in English','Nappali és levelező':'Full-time and correspondence','Levelező, szombati oktatás':'Correspondence, Saturday classes','Angol nyelvű szakdolgozati sablon és nyomtatványok':'Thesis template and forms in English','Kari angol oldal':'Faculty page in English','Az angol nyelvű képzések sablonja és bírálati szempontjai a kar angol oldalán vannak.':'The template and review criteria for programmes in English are on the faculty’s English page.'})
 /* ===== 0.12: friss adatok ===== */
 const ADAT=/*ADAT*/null,SEEN=/*SEEN*/{},DYN=data.length
 let LIVE=ADAT
@@ -593,6 +603,7 @@ dijak:l=>{must(l.length>14,l.every(f=>f[0]&&f[1]&&Object.values(f[2]).length&&Ob
 felfogadas:l=>{must(l.length===6,l.flat().every(x=>x[0]<x[1]));HOURS.splice(0,HOURS.length,...l)},
 oktatok:l=>{must(l.length>30,l.every(p=>p[0]&&[0,1,2].includes(p[1])));people.splice(0,people.length,...l)},
 hataridok:l=>{must(l.every(x=>isD(x[0])&&isD(x[1])&&DUE_KIND[x[2]]));FIX.splice(0,FIX.length,...l.map(([a,b,k,x,t])=>[a,b,...DUE_KIND[k](x,t)]));buildAgenda()},
+tovabbkepzes:o=>{const l=[37,38,39,40].map(i=>[i,o[data[i][1]]]);must(l.every(([,m])=>/^(Levelező|Nappali)(, szombati oktatás)?$/.test(m)));for(const[i,m]of l)MODE[i]=m},
 pontszabaly:h=>{must(/^[0-9a-f]{16}$/.test(h));POINT_RULES=h},
 zarva:c=>{must(!c.length||c.every(isD));CLOSED.splice(0,2,c[0]||'',c[1]||'')}}
 function applyData(D){D=plain(D);if(D?.v!==1||!D.reszek||!isD(String(D.ellenorizve).slice(0,10)))return false;if(Date.parse(D.ellenorizve)>Date.now()+1728e5)return false;const old=LIVE.reszek,good={};let n=0;for(const k in APPLY)if(D.reszek[k])try{APPLY[k](D.reszek[k]);good[k]=D.reszek[k];n++}catch(e){console.warn('kihagyva: '+k);if(old[k])try{APPLY[k](old[k]);good[k]=old[k]}catch{}}else if(old[k])good[k]=old[k]
