@@ -32,6 +32,8 @@ struct WebApp: UIViewRepresentable {
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
+        // A biztonsági sávokat az oldal maga kezeli (env), különben rövid oldalon feljebb csúszik az alsó menü.
+        view.scrollView.contentInsetAdjustmentBehavior = .never
         context.coordinator.view = view
         UNUserNotificationCenter.current().delegate = context.coordinator
         if let file = Bundle.main.url(forResource: "index", withExtension: "html"),
