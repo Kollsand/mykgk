@@ -1,5 +1,5 @@
 """Két változat: ../proba.html (egy fájl, privát próba) és ../web/ (saját tárhelyre, telepíthető)."""
-import pathlib,json,base64,hashlib,re
+import pathlib,json,base64,hashlib,re,subprocess
 d=pathlib.Path(__file__).parent;o=d.parent;w=o/'web';w.mkdir(exist_ok=True)
 s=(d/'app.html').read_text()
 nev=json.loads((d/'nev.json').read_text());HU,EN=nev['hu'],nev['en']
@@ -22,6 +22,8 @@ for f in ('slider2.jpg','mi.jpg','suli.jpg'):
 (o/'proba.html').write_text(s.replace('<!--HOSTED-->\n',''))
 head='''<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#08265b"><meta name="apple-mobile-web-app-title" content="%s">'''%HU
 h=s.replace('<!--HOSTED-->',head);(w/'index.html').write_text(h)
+# Feliratkozható naptárak a Saját határidőimhez
+subprocess.run(['node',str(o/'eszkoz/naptar.mjs')],check=True)
 (w/'manifest.webmanifest').write_text(json.dumps({"id":"./","name":HU+" – "+nev["szlogen_hu"],"short_name":HU,"lang":"hu","start_url":"./","scope":"./","display":"standalone","background_color":"#08265b","theme_color":"#08265b","icons":[{"src":f"icon-{n}.png","sizes":f"{n}x{n}","type":"image/png","purpose":p} for n in (192,512) for p in ("any","maskable")]},ensure_ascii=False,indent=1))
 v=hashlib.sha1(h.encode()).hexdigest()[:8]
 (w/'sw.js').write_text('''const C='kgk-%s',F=['./','adatok.json','manifest.webmanifest','icon-192.png','icon-512.png'];

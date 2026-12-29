@@ -34,6 +34,7 @@ TOVABB = ['termek-es-agilis-projektmenedzsment-szakiranyu-tovabbkepzes', 'execut
 # Melyik rész melyik oldalakból készül. Ami itt nincs (hírek, események, szünet), az minden futáskor frissül.
 OLDALAI = {'menetrend': ['felevi-menetrend'], 'dijak': ['teritesi-dijak'], 'felfogadas': ['tanulmanyi-iroda'], 'oktatok': TEACH,
            'hataridok': ['szakmai-gyakorlat', 'zarovizsga', 'tanulmanyi-iroda/formanyomtatvanyok'],
+           'szakdolgozat': ['szakdolgozat-diplomamunka-zarovizsga'],
            'tovabbkepzes': ['tovabbkepzesek-es-mikrotanusitvanyok'] + TOVABB,
            'pontszabaly': [FELV + 'alapkepzes-alapszak-bsc']}
 SZUNET = 1.0  # másodperc két kérés között
@@ -384,6 +385,42 @@ def hataridok(prev):
     return sorted(out)
 
 
+def szakdolgozat(prev):
+    """A szakdolgozat és a záróvizsga határidői: [kezdet, vég, fajta, intézet, óra]. Ami lekerült a honlapról, innen is kimarad."""
+    L = lines(page('szakdolgozat-diplomamunka-zarovizsga'))
+    HO, out = '|'.join(MON_LONG), []
+    D = r'(\d{4})\. (%s) (\d{1,2})' % HO
+
+    def nap(y, h, n, het=None):
+        d = dt.date(int(y), MON_LONG[h], int(n))
+        need(not het or d.weekday() == DAYS.index(het), 'a nap neve nem egyezik: %s' % d)
+        return d
+
+    def add(a, b, *t):
+        need(0 <= (b - a).days < 200, 'hibás időszak: ' + t[0])
+        out.append([a.isoformat(), b.isoformat(), *t])
+    szelek = {}
+    for l in L:
+        m = re.match(r'(Pót témaválasztási|Témaválasztási) időszak .*?: ' + D + r'\S* (?:(\d{4})\. )?(%s) (\d{1,2})-ig' % HO, l)
+        if m: add(nap(m[2], m[3], m[4]), nap(m[5] or m[2], m[6], m[7]), 'pottema' if m[1][0] == 'P' else 'tema', '', '')
+        m = re.search(r'szakdolgozat/diplomamunka feltöltési határideje: ' + D + r'\. \((\w+)\) (\d\d)[.:](\d\d)', l)
+        if m: d = nap(*m.groups()[:4]); add(d, d, 'feltolt', '', m[5] + ':' + m[6])
+        m = re.match(r'Záróvizsga (le)?jelentkezési időszak (kezdete|vége): ' + D + r'\. \((\w+)\) (\d\d)[.:](\d\d)', l)
+        if m: szelek[m[1] or '', m[2]] = (nap(*m.groups()[2:6]), m[7] + ':' + m[8])
+        m = re.match(r'.*\((KPSZI|MMMI|DIGI)\): (\d{4})\. (%s) ([\d-]+)\. \(([^)]+)\) (\d{1,2}) óra' % HO, l)
+        if m:
+            n, w = m[4].split('-'), m[5].split(', ')
+            need(len(n) == len(w), 'nem egyezik a napok száma: ' + l)
+            n = [nap(m[2], m[3], x, y) for x, y in zip(n, w)]
+            add(n[0], n[-1], 'zvnap', m[1], m[6])
+    for k, nev in (('', 'zvjel'), ('le', 'zvle')):
+        a, b = szelek.get((k, 'kezdete')), szelek.get((k, 'vége'))
+        need(bool(a) == bool(b), 'hiányos záróvizsga-jelentkezési időszak')
+        if a: add(a[0], b[0], nev, '', b[1])
+    need(out, 'egyetlen határidő sem olvasható')
+    return sorted(out)
+
+
 def tovabbkepzes(prev):
     """A szakirányú továbbképzések munkarendje. Új képzésnél megáll, mert a listát az appban is bővíteni kell."""
     van = set(re.findall(r'href="%s([a-z0-9-]*szakiranyu-tovabbkepz[a-z0-9-]*)/?"' % re.escape(BASE), page('tovabbkepzesek-es-mikrotanusitvanyok')))
@@ -407,7 +444,7 @@ def pontszabaly(prev):
 
 
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
-         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly}
+         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'szakdolgozat': szakdolgozat, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly}
 
 
 def inline(s):

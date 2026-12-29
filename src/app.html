@@ -71,7 +71,7 @@ function itGuide(){return `<button onclick="go(0)">‹ Kezdőlap</button><h1>Inf
 <article class="box it"><h2>Első belépés vagy jelszócsere</h2><p>Nyisd meg az egyetemi fiókkezelőt, és azonosítsd magad a Neptun-kódoddal. Regisztráció után jegyezd fel a kapott hallgatói e-mail-címet. A Microsoft 365-jelszavadat később ugyanitt módosíthatod.</p><a class="pill" ${link(register)}>ÓE-fiókkezelő ↗</a></article>
 <article class="box it"><h2>Neptun</h2><p>A tárgyak, vizsgák és kérvények intézéséhez nyisd meg a hallgatói felületet.</p><a class="pill" ${link(neptunURL)}>Hallgatói belépés ↗</a></article>
 <article class="box it"><h2>Segítségre van szükséged?</h2><p>Írd meg, melyik lépésnél akadtál el. Jelszót vagy belépési kódot ne küldj.</p><a ${link(helpdesk)}>M365 · support@uni-obuda.hu</a><a ${link(nepHelp)}>Neptun · support@neptun.uni-obuda.hu</a><a ${link(guideURL)}>Az Informatikai Iroda tájékoztatója ↗</a></article>`}
-const NAMES=['kezdolap','kepzesek','esemenyek','kedvencek','kereses','educatio','nyilt-nap','pontszamitas','oktatok','hirek','intezetek','informatika','beallitasok','konyvtar','segedlet','terkep','hallgatoknak','felev','telefonra','szakdolgozat','zarovizsga','gyakorlat','specializacio','projektmunka','dijak','felevkezdes','kerelmek','adatvedelem','szabalyok','karrier','jatek','jatek-leiras']
+const NAMES=['kezdolap','kepzesek','esemenyek','kedvencek','kereses','educatio','nyilt-nap','pontszamitas','oktatok','hirek','intezetek','informatika','beallitasok','konyvtar','segedlet','terkep','hallgatoknak','felev','telefonra','szakdolgozat','zarovizsga','gyakorlat','specializacio','projektmunka','dijak','felevkezdes','kerelmek','adatvedelem','szabalyok','karrier','jatek','jatek-leiras','hataridoim']
 function route(){const i=NAMES.indexOf(location.hash.slice(1));return i<0?0:i}
 // Honnan jött a pontszámítóba: a vissza gomb ugyanoda, ugyanarra a helyre visz.
 let from=0,fromY=0
@@ -265,7 +265,7 @@ function thesisPage(){
 }
 
 const options=[libId,thesisId,3,1,0,2,4,5,6,7,14,15,16,17,18,19,20,21,28,30,31,32,33,alumni,neptunIndex,data.findIndex(a=>a[1]===portal),data.findIndex(a=>a[1]===11)]
-const STUDQ=[4,5,6,7],initial=()=>({role:0,course:'',mode:'',faculty:'',theme:'system',size:'normal',quick:[[3,1,0,2],[...STUDQ],[4,19,6,30],[alumni,21,30,3]],banner:true,news:true})
+const STUDQ=[4,5,6,7],initial=()=>({role:0,course:'',mode:'',faculty:'',theme:'system',size:'normal',quick:[[3,1,0,2],[...STUDQ],[4,19,6,30],[alumni,21,30,3]],banner:true,news:true,inst:'',tema:true,zv:true,rem:[]})
 let prefs=initial(),draft,personFav=[]
 prefs.role=student?1:0
 try{Object.assign(prefs,JSON.parse(localStorage.mykgk7||'{}'));personFav=JSON.parse(localStorage.mykgkTeachers||'[]').map(x=>typeof x==='number'?people[x]?.[0]:x).filter(Boolean)}catch{}
@@ -329,6 +329,7 @@ const phoneId=resource('Alkalmazás a telefonodra',18,'QR-kód és ikon a főké
 const freshId=data.push(['Tudnivalók új felvetteknek','felvettek'])-1
 options.push(semId)
 // budapesti idő
+/*NAPTAR-TOL*/ // A jelek közti részt az eszkoz/naptar.mjs is használja, ezért itt csak tiszta számítás legyen.
 const bp=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:p.year+'-'+p.month+'-'+p.day,m:p.hour*60+ +p.minute}}
 const noon=d=>new Date(d+'T12:00:00Z')
 const T=(hu,e)=>{en[hu]=e;return hu}
@@ -336,8 +337,14 @@ const fd=(d,o={month:'short',day:'numeric'})=>['hu-HU','en-GB'].map(l=>new Intl.
 const range=(a,b)=>{const[h1,e1]=fd(a),[h2,e2]=fd(b);if(a===b){const[hw,ew]=fd(a,{weekday:'long'});return T(h1+', '+hw,ew+', '+e1)}return T(h1+' – '+h2,e1+' – '+e2)}
 const until=(a,b,n)=>{if(n>b)return'';if(n>=a)return T(a===b?'ma':'most tart',a===b?'today':'on now');const k=Math.round((noon(a)-noon(n))/864e5);return k===1?T('holnap','tomorrow'):k+' nap múlva'}
 // [kezdet, vég, magyar, angol, megjegyzés, note, nincs óra]
-const SEM=[],SATS=[],TERM={},FIX=[]
-const DUE_KIND={foszk:(x,t)=>['FOSZK záródolgozat feltöltése','FOSZK closing paper upload',(t?t+'-ig, a':'A')+' Diplomamunka Portálon. Késve nem fogadják el.',(t?'By '+t+' on':'On')+' the Thesis Portal. No late uploads.'],zvtaj:(x,t)=>['Záróvizsga-tájékoztató, '+x,'Final exam briefing, '+x,t,t],zv:()=>['Záróvizsgák','Final exams'],
+const SEM=[],SATS=[],TERM={},FIX=[],DUE={}
+// Kire vonatkozik: k: f=FOSZK, d=alap- és mesterképzés; z: záróvizsgázóknak; t: témaválasztóknak; i: intézet; v: jelentkezési időszak, a vége a fontos
+const DUE_TAG={foszk:{k:'f',z:1},zvtaj:{z:1},zv:{z:1,g:1},tema:{k:'d',t:1,v:1},pottema:{k:'d',t:1,v:1},feltolt:{k:'d',z:1},zvjel:{z:1,v:1},zvle:{z:1,v:1},zvnap:{z:1},tagozat:{c:'k'},erasmus:{c:'k'}},tagged=(x,t)=>Object.assign(x,{tag:t})
+const applyDue=l=>l.map(([a,b,k,x,t])=>tagged([a,b,...DUE_KIND[k](x,t)],{...DUE_TAG[k],...(k==='zvtaj'||k==='zvnap'?{i:x}:{})}))
+const DUE_KIND={tema:()=>['Szakdolgozati téma választása','Choosing a thesis topic','A Neptunban, ha a következő félévben írod a dolgozatod.','In Neptun, if you write your thesis next semester.'],pottema:()=>['Pót témaválasztás','Late topic choice','Kérvénnyel (OE-0014).','By request (OE-0014).'],
+feltolt:(x,t)=>['Szakdolgozat, diplomamunka feltöltése','Thesis upload',t+'-ig a Neptunban. Bekötött példányt is be kell adni.','By '+t+' in Neptun. A bound copy is also required.'],
+zvjel:(x,t)=>['Jelentkezés záróvizsgára','Final exam registration','A Neptunban, az utolsó napon '+t+'-ig.','In Neptun, until '+t+' on the last day.'],zvle:(x,t)=>['Lejelentkezés a záróvizsgáról','Final exam withdrawal','A Neptunban, az utolsó napon '+t+'-ig.','In Neptun, until '+t+' on the last day.'],
+zvnap:(x,t)=>['Záróvizsga, '+x,'Final exam, '+x,t+' órától. A pontos beosztás az intézet oldalán lesz.','From '+t+':00. The institute will post the exact schedule on its page.'],foszk:(x,t)=>['FOSZK záródolgozat feltöltése','FOSZK closing paper upload',(t?t+'-ig, a':'A')+' Diplomamunka Portálon. Késve nem fogadják el.',(t?'By '+t+' on':'On')+' the Thesis Portal. No late uploads.'],zvtaj:(x,t)=>['Záróvizsga-tájékoztató, '+x,'Final exam briefing, '+x,t,t],zv:()=>['Záróvizsgák','Final exams'],
 tagozat:x=>['Tagozat- és szakváltási kérelmek','Change of schedule or programme','Eddig adhatod be a '+x+'. félévre.','Last day to apply for semester '+x+'.'],erasmus:x=>['Erasmus befogadtatási kérelem','Erasmus credit recognition','A '+x+'. félévre.','For semester '+x+'.']}
 const AGENDA=[]
 // iPhone-app: naptár, megosztás és értesítés a telefon saját eszközeivel (ios/KGKIranytu/App.swift)
@@ -345,17 +352,17 @@ const NATIVE=window.webkit?.messageHandlers?.kgk
 const itemText=x=>[english?x[3]:x[2],english?x[5]:x[4]]
 function toCalendar(i){const x=AGENDA[i],[n,t]=itemText(x);NATIVE.postMessage({t:'naptar',cim:'{{NEV}}: '+n,a:x[0],b:x[1],jegyzet:t||''})}
 function shareItem(i){const x=AGENDA[i],[n]=itemText(x),d=range(x[0],x[1]);NATIVE.postMessage({t:'megosztas',szoveg:n+': '+(english?translate(d):d)+(SITE_URL?'\n'+SITE_URL+'#felev':'')})}
-const remindItems=()=>AGENDA.filter(x=>!x[6]&&x[0]>bp().d).slice(0,50).map(x=>{const[n,t]=itemText(x);return{cim:n,a:x[0],szoveg:(english?'Tomorrow. ':'Holnap. ')+(t||'')}})
+const remindItems=()=>{const n=bp().d,p=me();return(p?chosen(p,AGENDA,remCats(p)):[]).flatMap(x=>marks(x,english)).filter(m=>m.a>n).sort((a,b)=>a.a<b.a?-1:1).slice(0,50).map(m=>({cim:m.n,a:m.a,szoveg:(english?'Tomorrow. ':'Holnap. ')+m.t}))}
 async function remind(on,ask){if(!NATIVE)return;let r='';try{r=await NATIVE.postMessage({t:'emlekezteto',be:on,kerdez:!!ask,lista:on?remindItems():[]})}catch{}
-if(on&&r!=='ok'){if(!ask&&r!=='tiltva')return;prefs.remind=false;if(ask)toast(T('Az értesítéseket az iPhone Beállítások alkalmazásában engedélyezheted.','Allow notifications in the iPhone Settings app.'))}else prefs.remind=on
-persist();if(page===17&&ask)render()}
-const remindBox=()=>NATIVE?'<div class="box"><label class="tick"><input type="checkbox" '+(prefs.remind?'checked':'')+' onchange="remind(this.checked,true)"> '+T('Értesítés a határidők előtt egy nappal','Notify me the day before a deadline')+'</label></div>':''
+if(on&&r!=='ok'){if(!ask&&r!=='tiltva')return;prefs.remind=false;if(ask)prefs.rem=[];if(ask)toast(T('Az értesítéseket az iPhone Beállítások alkalmazásában engedélyezheted.','Allow notifications in the iPhone Settings app.'))}else prefs.remind=on
+persist();if((page===17||page===32)&&ask)render()}
+const remindBox=()=>'<button class="howto" onclick="go(32)">'+icon(2)+' '+T('Saját határidők és emlékeztető','My deadlines and reminders')+' '+icon(5)+'</button>'
 en.Doktorandusz='PhD student'
 const NAMES_SEM={'Regisztrációs hét':'Registration week','Első óra':'First class','Nemzeti ünnep':'National Day','Húsvét':'Easter break','Rektori szünet':'Rectoral break','Pünkösdhétfő':'Whit Monday','Őszi szünet':'Autumn break','Mindenszentek':'All Saints’ Day','Záróvizsgák':'Final exams'}
 const plus=(d,n)=>new Date(+noon(d)+n*864e5).toISOString().slice(0,10)
 function applySemester(m){const row=x=>{let n=[x.n,NAMES_SEM[x.n]||x.n],t=['',''];if(x.n==='Tárgyfelvétel')n=x.elo?['Előzetes tárgyfelvétel','Early course registration']:['Tárgyfelvétel','Course registration'];if(x.n==='Vizsgák')n=['Vizsgaidőszak','Exam period']
 if(x.t)t=[x.t+'-kor nyílik.','Opens at '+x.t+'.'];else if(x.ig){const[h,e]=fd(x.ig);t=['Tárgyfelvétel: '+h+' éjfélig.','Course registration until '+e+'.'];t[0]='Tárgyat eddig vehetsz fel: '+h}else if(x.tol)t=[x.tol+' után nincs óra.','No classes after '+x.tol+'.'];else if(x.off)t=['Nincs óra.','No classes.']
-return[x.a,x.b,...n,...(t[0]?t:[]),...(x.off?[1]:[])]}
+return tagged([x.a,x.b,...n,...(t[0]?t:[]),...(x.off?[1]:[])],x.n==='Záróvizsgák'?{z:1}:x.n==='Tárgyfelvétel'?{v:1}:x.n==='Vizsgák'?{c:'e'}:{})}
 const sem=m.sorok.map(row),reg=m.sorok.find(x=>x.n==='Regisztrációs hét')
 SEM.splice(0,SEM.length,...sem);SATS.splice(0,SATS.length,...m.szombat);TERM.hu=(m.fel===1?'Őszi':'Tavaszi')+' félév, '+m.felev;TERM.en=(m.fel===1?'Autumn':'Spring')+' semester, '+m.felev
 AGENDA.splice(0,AGENDA.length,...SEM,
@@ -363,8 +370,48 @@ AGENDA.splice(0,AGENDA.length,...SEM,
 [plus(reg.a,2),plus(reg.a,2),'Kedvezményes tanrend kérése','Preferential schedule request','Éjfélig.','By midnight.'],
 [reg.b,reg.b,'Alapdíj és passzív félév','Base fee and passive semester','Ez a befizetés és a kérelem utolsó napja.','Last day to pay and to apply.'])
 buildAgenda.tail=AGENDA.splice(0);buildAgenda()}
-function buildAgenda(){AGENDA.splice(0,AGENDA.length,...(buildAgenda.tail||[]),...FIX);AGENDA.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]<b[1]?-1:1)}
-const semItem=(x,n,nx)=>'<li class="'+(x[1]<n?'past ':'')+(x[6]?'off ':'')+(x===nx?'nx':'')+'"><strong>'+T(x[2],x[3])+'</strong><div>'+range(x[0],x[1])+'</div>'+(x[4]?'<div>'+T(x[4],x[5])+'</div>':'')+(x===nx?'<div class="soon">'+until(x[0],x[1],n)+'</div>':'')+(NATIVE&&page===17&&x[1]>=n?'<div class="chips"><button onclick="toCalendar('+AGENDA.indexOf(x)+')">'+T('Naptárba','Add to calendar')+'</button><button onclick="shareItem('+AGENDA.indexOf(x)+')">'+T('Megosztás','Share')+'</button></div>':'')+'</li>'
+function buildAgenda(){FIX.splice(0,FIX.length,...Object.values(DUE).flat());AGENDA.splice(0,AGENDA.length,...(buildAgenda.tail||[]),...FIX);AGENDA.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]<b[1]?-1:1)}
+// Saját határidők. p: {k:'f'|'d'|'s', i:'KPSZI'|'MMMI'|'DIGI'|'', t, z}
+const mine=(p,l)=>{const own=l.filter(x=>{const g=x.tag||{};return!x[6]&&(!g.k||g.k===p.k)&&!(p.k==='s'&&(g.z||g.t))&&(!g.t||p.t)&&(!g.z||p.z)&&(!g.i||!p.i||p.i.split('-').includes(g.i))})
+return own.filter(x=>!(x.tag?.g&&p.i&&own.some(y=>y.tag?.i&&y[0]>=x[0]&&y[1]<=x[1])))}
+const dueKey=(x,n)=>x[0]<=n||x.tag?.v&&x[0]<n?x[1]:x[0]
+// Naptárba és értesítésbe: a hosszú jelentkezési időszaknak csak az első és az utolsó napja kerül be.
+const marks=(x,en)=>{const n=x[en?3:2],t=x[en?5:4]||'';return x.tag?.v&&x[0]!==x[1]?[{n:n+(en?': opens':': kezdődik'),a:x[0],b:x[0],t},{n:n+(en?': last day':': utolsó nap'),a:x[1],b:x[1],t}]:[{n,a:x[0],b:x[1],t}]}
+// Emlékeztető-fajták: r félévkezdés, e vizsgaidőszak, t témaválasztás, z szakdolgozat és záróvizsga, k kérelmek. Alapból egyik sincs bekapcsolva.
+const catOf=x=>x.tag?.c||(x.tag?.t?'t':x.tag?.z?'z':'r'),chosen=(p,l,cats)=>mine(p,l).filter(x=>cats.includes(catOf(x)))
+const calFile=(p,cats,en)=>['r','e','t','z','k'].filter(c=>cats.includes(c)).join('')+(cats.includes('z')?'-'+p.k+'-'+(p.i||'mind').toLowerCase():'')+(en?'-en':'')+'.ics'
+/*NAPTAR-IG*/
+const EXAM_INST={34:['KPSZI'],35:['MMMI'],36:['DIGI'],9:['DIGI'],10:['KPSZI','MMMI']} // a zarovizsga oldal szerint; ahol nincs itt, ott mindhárom lehet
+const kindOf=i=>level(+i)==='FOSZK'?'f':level(+i)==='Szakirányú továbbképzés'?'s':'d'
+const instsOf=i=>EXAM_INST[i]||(data[i][1]==='en/cm-2'?['KPSZI']:['KPSZI','MMMI','DIGI'])
+function me(){const c=prefs.course;if(!c||!data[c])return null;const l=instsOf(c),k=kindOf(c);return{k,i:k==='s'?'':l.includes(prefs.inst)?prefs.inst:l.length<3?l.join('-'):'',t:k==='d'&&prefs.tema,z:k!=='s'&&prefs.zv}}
+const dues=()=>{const n=bp().d,p=me();return(p?mine(p,AGENDA):AGENDA).filter(x=>x[1]>=n).sort((a,b)=>dueKey(a,n)<dueKey(b,n)?-1:1)}
+const isLev=()=>{const m=modesOf(prefs.course);return kindOf(prefs.course)!=='s'&&(prefs.mode||(m.length===1?m[0]:''))==='Levelező'}
+function setMine(k,v){prefs[k]=v;if(k==='course'){prefs.mode=modesOf(v).includes(prefs.mode)?prefs.mode:'';prefs.inst=''}persist();render();syncRem()}
+const CATS={r:['Félévkezdés: tárgyfelvétel, regisztráció, befizetés','Start of semester: registration and payments'],e:['Vizsgaidőszak','Exam period'],t:['Szakdolgozati téma választása','Choosing a thesis topic'],z:['Szakdolgozat és záróvizsga','Thesis and final exam'],k:['Kérelmek: szakváltás, tagozatváltás, Erasmus','Requests: programme change, Erasmus']}
+const catsFor=p=>Object.keys(CATS).filter(c=>c==='t'?p.t:c==='z'?p.z:true),remCats=p=>catsFor(p).filter(c=>prefs.rem.includes(c))
+function syncRem(ask){if(!NATIVE)return;const p=me();remind(!!(p&&remCats(p).length),ask)}
+function setRem(c,on){prefs.rem=prefs.rem.filter(x=>x!==c).concat(on?[c]:[]);persist();render();syncRem(on)}
+function minePage(){const n=bp().d,p=me(),c=prefs.course,l=dues(),ms=c?modesOf(c):[],is=p&&p.k!=='s'?instsOf(c):[]
+const sel=(label,key,items)=>'<label>'+label+'<select onchange="setMine(\''+key+'\',this.value)">'+items+'</select></label>',opt=(v,t,on)=>'<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>'
+const tick=(k,t)=>'<label class="tick"><input type="checkbox" '+(prefs[k]?'checked':'')+' onchange="setMine(\''+k+'\',this.checked)"> '+t+'</label>'
+return '<button onclick="go(16)">'+T('‹ Hallgatóknak','‹ Students')+'</button><h1>'+T('Saját határidőim','My deadlines')+'</h1><div class="settings"><div class="box">'
++sel(T('Melyik szakra jársz?','What do you study?'),'course',opt('',T('Szak kiválasztása','Choose a programme'),!c)+groups.map(([g,ids])=>'<optgroup label="'+g+'">'+ids.map(i=>opt(i,data[i][0],String(i)===String(c))).join('')+'</optgroup>').join(''))
++(ms.length>1?sel('Munkarend','mode',opt('',T('Nincs kiválasztva','Not selected'),!prefs.mode)+ms.map(m=>opt(m,m,m===prefs.mode)).join('')):'')
++(is.length>1&&prefs.zv?sel(T('Melyik intézetnél záróvizsgázol?','Which institute holds your final exam?'),'inst',opt('',T('Még nem tudom','I don’t know yet'),!p.i)+is.map(i=>opt(i,i+' · '+institutes[codes.indexOf(i)],i===p.i)).join('')):'')
++(p&&p.k==='d'?tick('tema',T('Szakdolgozati témát választok','I am choosing a thesis topic')):'')+(p&&p.k!=='s'?tick('zv',T('Záróvizsgára készülök','I am preparing for the final exam')):'')
++'<p>'+T('A választásod csak ezen az eszközön marad.','Your choice stays on this device.')+'</p></div></div>'
++(!p?'':(p.k==='s'?'<p class="warn">'+T('A szakirányú képzések saját időpontjait a képzés oldalán vagy a képzésfelelősnél találod. Itt a kari időpontok látszanak.','For dates of your own specialist programme, see its page or ask the programme leader. The dates below are for the whole faculty.')+'</p>':'')
++title(T('Ezek várnak rád','Coming up for you'))+(l.length?'<ol class="sem">'+l.map(x=>semItem(x,n,l[0])).join('')+'</ol>':'<p>'+T('Most nincs közelgő határidő a kari honlapon.','There are no upcoming deadlines on the faculty website.')+'</p>')
++(isLev()&&SATS.some(d=>d>=n)?title(T('Levelezős szombatok','Saturdays for correspondence students'))+'<div class="chips">'+SATS.filter(d=>d>=n).map(d=>'<span>'+T(...fd(d))+'</span>').join('')+'</div>':'')
++title(T('Emlékeztető','Reminders'))+'<div class="settings"><article class="box" style="margin-top:0"><strong>'+T('Miről kérsz emlékeztetőt?','What should we remind you about?')+'</strong><p>'+T('Te döntöd el. Egy nappal előtte szól.','It’s up to you. You get it one day before.')+'</p>'+catsFor(p).map(c=>'<label class="tick"><input type="checkbox" '+(prefs.rem.includes(c)?'checked':'')+' onchange="setRem(\''+c+'\',this.checked)"> '+T(...CATS[c])+'</label>').join('')+(NATIVE?'':calBox(p))+'</article></div>')
++'<button class="howto" onclick="go(17)">'+icon(2)+' '+T('A teljes félév menetrendje','The whole semester')+' '+icon(5)+'</button>'}
+// A feliratkozás a telefon saját naptárát használja. Androidon a fájl egyszeri másolat.
+const APPLE=/iPhone|iPad|Macintosh/.test(navigator.userAgent)
+function calBox(p){const c=remCats(p);if(!SITE_URL||!c.length)return'';const u=SITE_URL+'naptar/'+calFile(p,c,english)
+return '<p>'+(APPLE?T('Iratkozz fel, és ezek bekerülnek a naptáradba. Ha a honlapon változik egy dátum, a naptárad is frissül. Ha később mást választasz, a régi naptárat töröld, és iratkozz fel újra.','Subscribe to add these to your calendar. If a date changes on the website, your calendar updates too. If you change your choice later, delete the old calendar and subscribe again.'):T('Töltsd le, és nyisd meg a naptáradban. Ez egyszeri másolat, a későbbi változásokat itt látod.','Download it and open it in your calendar. This is a one-time copy; later changes appear here.'))+'</p><a class="pill" href="'+(APPLE?u.replace(/^https/,'webcal'):u)+'"'+(APPLE?'':' target="_blank" rel="noopener"')+'>'+(APPLE?T('Feliratkozás a naptárban','Subscribe in my calendar'):T('Naptárfájl letöltése','Download calendar file'))+' '+icon(2)+'</a>'}
+const left=(x,n)=>{if(!x.tag?.v||n<x[0]||n>x[1])return until(x[0],x[1],n);const k=Math.round((noon(x[1])-noon(n))/864e5);return k?T('Még '+k+' napig',k+(k===1?' day':' days')+' left'):T('Ma az utolsó nap','Last day today')}
+const semItem=(x,n,nx)=>'<li class="'+(x[1]<n?'past ':'')+(x[6]?'off ':'')+(x===nx?'nx':'')+'"><strong>'+T(x[2],x[3])+'</strong><div>'+range(x[0],x[1])+'</div>'+(x[4]?'<div>'+T(x[4],x[5])+'</div>':'')+(x===nx||x.tag?.v&&x[0]<=n&&x[1]>=n?'<div class="soon">'+left(x,n)+'</div>':'')+(NATIVE&&(page===17||page===32)&&x[1]>=n?'<div class="chips"><button onclick="toCalendar('+AGENDA.indexOf(x)+')">'+T('Naptárba','Add to calendar')+'</button><button onclick="shareItem('+AGENDA.indexOf(x)+')">'+T('Megosztás','Share')+'</button></div>':'')+'</li>'
 function semesterPage(){const n=bp().d,nx=AGENDA.find(x=>x[1]>=n)
 return '<button onclick="go(16)">'+T('‹ Hallgatóknak','‹ Students')+'</button><h1>'+T(TERM.hu,TERM.en)+'</h1><p>'+T('Határidők, szünetek és vizsgák egy helyen, a kari honlapról.','Deadlines, breaks and exams in one place, from the faculty website.')+'</p>'+remindBox()+'<ol class="sem">'+AGENDA.map(x=>semItem(x,n,nx)).join('')+'</ol>'+title(T('Levelezős szombatok','Saturdays for correspondence students'))+'<div class="chips">'+SATS.map(d=>'<span class="'+(d<n?'past':'')+'">'+T(...fd(d))+'</span>').join('')+'</div>'+title(T('Hivatalos menetrend','Official calendar'))+list([4])}
 // Tanulmányi Iroda
@@ -466,9 +513,9 @@ el('fee').innerHTML='<h2>'+ft(b+r*n)+' Ft</h2><div class="line"><span>'+T('Alapd
 function officeBox(){const w=noon(bp().d).getUTCDay(),z=T('zárva','closed')
 const days=HOURS.map((h,i)=>{const t=h.map(([a,b])=>hm(a)+'–'+hm(b));return[i+1,!h.length?z:i===5?T(t.join(' és ')+', csak a hétvégi képzésnek, szorgalmi időszakban',t.join(' and ')+', weekend students only, during term'):T(t.join(' és '),t.join(' and '))]})
 return title('Tanulmányi Iroda')+'<article class="box" style="margin-top:0"><strong>'+officeNow()+'</strong><p>'+T('Tavaszmező u. 17., A épület, I. emelet, 129/a, 138, 140','Tavaszmező u. 17, Building A, 1st floor, 129/a, 138, 140')+'</p><table class="hrs">'+days.map(([k,h])=>'<tr class="'+(k===w?'on':'')+'"><td>'+T(...fd('2027-02-0'+k,{weekday:'long'}))+'</td><td>'+h+'</td></tr>').join('')+PHONES.map(([h,e,t])=>'<tr><td>'+T(h,e)+'</td><td><a href="tel:'+t.replace(/ /g,'')+'">'+t+'</a></td></tr>').join('')+'</table></article>'}
-function studentPage(){const{d}=bp(),n=AGENDA.filter(x=>x[1]>=d)
+function studentPage(){const{d}=bp(),n=dues()
 return closedNote()+'<h1>Hallgatóknak</h1>'+title(T('Belépés','Sign in'))+'<div class="services">'+svc(0)+svc(1)+svc(2)+'</div><button class="howto" onclick="go(11)">'+icon(8)+' Informatikai útmutató '+icon(5)+'</button><div class="chips"><button onclick="go(8)">'+T('Oktatók','Teaching staff')+'</button><button onclick="go(28)">'+T('Szabályok','Rules')+'</button><button onclick="go(29)">'+T('Karrier','Career')+'</button><button onclick="go(26)">'+T('Ügyintézés','Administration')+'</button><button onclick="go(15)">'+T('Térkép','Map')+'</button></div>'
-+(n.length?title(T('Következik a félévben','Next in the semester'),'<button onclick="go(17)">'+T('Teljes félév ›','Whole semester ›')+'</button>')+'<ol class="sem">'+n.slice(0,4).map(x=>semItem(x,d,n[0])).join('')+'</ol>':title('Félévi menetrend')+list([4]))
++(n.length?title(me()?T('Saját határidőim','My deadlines'):T('Következik a félévben','Next in the semester'),'<button onclick="go('+(me()?32:17)+')">'+(me()?T('Mind ›','All ›'):T('Teljes félév ›','Whole semester ›'))+'</button>')+(me()?'':'<button class="howto" onclick="go(32)">'+icon(2)+' '+T('Saját határidőim beállítása','Set up my deadlines')+' '+icon(5)+'</button>')+'<ol class="sem">'+n.slice(0,4).map(x=>semItem(x,d,n[0])).join('')+'</ol>':title('Félévi menetrend')+list([4]))
 +title(T('Tudnivalók röviden','Key information'))+list(GUIDE_IDS)
 +title(T('Tanulás','Studying'))+list([libId,thesisId,6,33])
 +title(T('Karrier','Career'))+list([karrierId,21])
@@ -488,7 +535,7 @@ const p=PLACE[i],D=x=>String(+x.slice(8));data[i][3]=e.a===e.b?D(e.a):e.a.slice(
 data[22][6]=MONTH(LAST[22])}
 function famWhen(){const e=EV[25],o={month:'long',day:'numeric'};return e?T(fd(e.a,{year:'numeric',...o})[0]+' · '+times(e),fd(e.a,{year:'numeric',...o})[1]+' · '+times(e)):''}
 const famPlace=()=>!EV[25]||EV[25].h.includes('TG. épület')?'Tavaszmező u. 14–18., TG épület, F17-es előadó':EV[25].h
-function heroStudent(){const d=bp().d,x=AGENDA.find(x=>x[1]>=d);return '<button class="hero" onclick="go(17)"><b class="tag">'+(x?T('KÖVETKEZIK','COMING UP')+' • '+until(x[0],x[1],d).toLocaleUpperCase('hu'):'ÓBUDAI EGYETEM • KGK')+'</b><h1>'+(x?T(x[2],x[3]):'Félévi menetrend')+'</h1><p>'+(x?range(x[0],x[1]):'Fontos időpontok és határidők')+'</p><span class="pill">'+T('Minden határidő','All deadlines')+' '+icon(5)+'</span></button>'}
+function heroStudent(){const d=bp().d,x=dues()[0];return '<button class="hero" onclick="go('+(me()?32:17)+')"><b class="tag">'+(x?(x.tag?.v&&x[0]<=d?T('MOST TART','OPEN NOW'):T('KÖVETKEZIK','COMING UP'))+' • '+left(x,d).toLocaleUpperCase('hu'):'ÓBUDAI EGYETEM • KGK')+'</b><h1>'+(x?T(x[2],x[3]):'Félévi menetrend')+'</h1><p>'+(x?range(x[0],x[1]):'Fontos időpontok és határidők')+'</p><span class="pill">'+(me()?T('Saját határidőim','My deadlines'):T('Minden határidő','All deadlines'))+' '+icon(5)+'</span></button>'}
 function heroApplicant(){const d=bp().d,h=(p,t,n,x)=>'<button class="hero" onclick="go('+p+')"><b class="tag">'+t+'</b><h1>'+n+'</h1><p>'+x+'</p><span class="pill">Felfedezem '+icon(5)+'</span></button>'
 return d<=LAST[22]?h(5,'JANUÁR 14–16. • HUNGEXPO','Educatio 2027','Ismerd meg a KGK szakjait!'):EV[25]&&events.includes(25)&&d<=LAST[25]?h(6,T(...fd(EV[25].a,{month:'long',day:'numeric'}).map(x=>x.toLocaleUpperCase('hu')+' • '+EV[25].ta)),'Családi nyílt nap',famPlace()):h(1,'ÓBUDAI EGYETEM • KGK','Képzések','Ismerd meg a KGK szakjait!')}
 // térkép: [kulcs, megálló, közlekedés, angolul, lépések, felirat helye]
@@ -515,7 +562,7 @@ if(hosted){setTimeout(newer,0);document.addEventListener('visibilitychange',newe
 function privacyPage(){const b=(h,e,...p)=>'<div class="box"><h2>'+T(h,e)+'</h2>'+p.map(([x,y])=>'<p>'+T(x,y)+'</p>').join('')+'</div>'
 return '<h1>'+T('Adatvédelem','Privacy')+'</h1>'
 +b('Nem gyűjtünk rólad adatot','We do not collect data about you',['Nincs regisztráció, követés, hirdetés vagy látogatottságmérés az alkalmazásban.','The app has no registration, tracking, advertising or analytics.'],['Neptun-azonosítót és jelszót sosem kérünk. A Neptun, a Microsoft 365 és az E-learning gomb a hivatalos oldalt nyitja meg.','We never ask for your Neptun ID or password. The Neptun, Microsoft 365 and E-learning buttons open the official pages.'])
-+b('Ami a készülékeden marad','What stays on your device',['A kedvenceket, a beállításokat, a nyelvet, a játék eredményeit és a letöltött kari adatokat csak a készüléked tárolja. Az alkalmazás vagy a böngészőadatok törlésével ezek is törlődnek.','Favourites, settings, language, your game results and downloaded faculty data are stored only on your device. Deleting the app or your browser data removes them.'],['A pontszámítóba és a díjkalkulátorba írt számokat nem küldjük el sehova.','Numbers you type into the calculators are not sent anywhere.'])
++b('Ami a készülékeden marad','What stays on your device',['A kedvenceket, a beállításokat, a nyelvet, a játék eredményeit és a letöltött kari adatokat csak a készüléked tárolja. Az alkalmazás vagy a böngészőadatok törlésével ezek is törlődnek.','Favourites, settings, language, your game results and downloaded faculty data are stored only on your device. Deleting the app or your browser data removes them.'],['A pontszámítóba és a díjkalkulátorba írt számokat nem küldjük el sehova.','Numbers you type into the calculators are not sent anywhere.'],['A szakodat és a határidő-emlékeztetőid beállítását is csak a készüléked tárolja. Ha naptárra iratkozol fel, a naptárad egy nyilvános fájlt tölt le rendszeresen; a fájl nevéből a témák, záróvizsgánál az intézet látszik, a neved nem.','Your programme and reminder settings also stay on your device. If you subscribe to a calendar, your calendar app regularly downloads a public file; its name shows the topics and, for final exams, the institute, but not who you are.'])
 +b('Hálózati kapcsolat','Network connection',['Az alkalmazás a friss kari adatokat egy nyilvános fájlból tölti le a GitHub Pages szolgáltatásból. A GitHub ilyenkor, mint minden webkiszolgáló, látja az IP-címedet, a saját adatvédelmi tájékoztatója szerint.','The app downloads current faculty data from a public file on GitHub Pages. Like any web server, GitHub sees your IP address, under its own privacy statement.'],['A külső oldalakra, például a kari honlapra, azok saját szabályai érvényesek.','External sites, such as the faculty website, follow their own policies.'])
 +b('Értesítés és naptár','Notifications and calendar',['Az iPhone-alkalmazásban kérhetsz értesítést a határidők előtt. Ezeket a telefon maga időzíti, bármikor kikapcsolhatod.','In the iPhone app you can ask for deadline reminders. Your phone schedules them itself, and you can turn them off any time.'],['Naptárba csak az kerül, amit te mentesz el. A naptáradat nem olvassuk.','Only what you save goes into your calendar. We never read your calendar.'])}
 function phonePage(){return '<h1>'+T('Olvasd be, és viheted magaddal','Scan it and take it with you')+'</h1><div id="qr"></div><div class="box"><label for="qrurl"><strong>'+T('Az alkalmazás nyilvános címe','Public address of the app')+'</strong></label><input id="qrurl" type="search" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" oninput="qrURL=this.value;try{localStorage.kgkUrl=qrURL}catch{};drawQR()"><p>'+T('A kód erre a címre visz. Nyomtatás előtt próbáld ki egy telefonnal, amely nincs bejelentkezve sehova.','The code leads to this address. Before printing, test it with a phone that is not signed in anywhere.')+'</p></div>'
@@ -616,6 +663,7 @@ else if(page===28)html=rulesPage()
 else if(page===29)html=careerPage()
 else if(page===30)html=gamePage()
 else if(page===31)html=gameInfo()
+else if(page===32)html=minePage()
 else if(page>18)html=guidePage()
 else if(page===13)html=libraryPage()
 else if(page===14)html=thesisPage()
@@ -662,6 +710,7 @@ function rulesPage(){return '<button onclick="go(16)">'+T('‹ Hallgatóknak','�
 +title(T('Kar és egyetem','Faculty and university'))+list([facultyLawId,allRulesId])}
 /* KGK Karrier: src/kapcsolok.json. Indulásig a gomb belső tájékoztatót nyit (29), "el" állásban a portált. */
 const KARRIER_EL=/*KARRIER_EL*/false
+const mineId=resource('Saját határidőim',32,T('A szakodra szűrve, emlékeztetővel','Filtered for your programme, with reminders'));data[mineId][5]='hataridok naptar ertesites emlekezteto deadlines calendar reminder'
 const karrierId=resource('KGK Karrier',KARRIER_EL?base+'karrier/':29,T('Állások és gyakornoki helyek','Jobs and internships'));data[karrierId][5]='allas munka gyakornok szakmai gyakorlat job career internship'
 if(!KARRIER_EL)BADGE[karrierId]=T('Hamarosan indul · tesztüzem','Coming soon · in testing')
 const careerLink=t=>'<a class="pill" style="margin-top:16px" href="'+base+'karrier/" target="_blank" rel="noopener noreferrer">'+t+' '+icon(9)+'</a>'
@@ -919,10 +968,12 @@ menetrend:m=>{must(m.sorok.length>4,m.sorok.every(x=>x.n&&isD(x.a)&&isD(x.b)),m.
 dijak:l=>{must(l.length>14,l.every(f=>f[0]&&f[1]&&Object.values(f[2]).length&&Object.values(f[2]).every(v=>v[0]>4e4&&v[1]>1e3)));FEES.splice(0,FEES.length,...l)},
 felfogadas:l=>{must(l.length===6,l.flat().every(x=>x[0]<x[1]));HOURS.splice(0,HOURS.length,...l)},
 oktatok:l=>{must(l.length>30,l.every(p=>p[0]&&[0,1,2].includes(p[1])));people.splice(0,people.length,...l)},
-hataridok:l=>{must(l.every(x=>isD(x[0])&&isD(x[1])&&DUE_KIND[x[2]]));FIX.splice(0,FIX.length,...l.map(([a,b,k,x,t])=>[a,b,...DUE_KIND[k](x,t)]));buildAgenda()},
+hataridok:l=>{must(l.every(dueOk));DUE.a=applyDue(l);buildAgenda()},
+szakdolgozat:l=>{must(l.every(dueOk));DUE.b=applyDue(l);buildAgenda()},
 tovabbkepzes:o=>{const l=[37,38,39,40].map(i=>[i,o[data[i][1]]]);must(l.every(([,m])=>/^(Levelező|Nappali)(, szombati oktatás)?$/.test(m)));for(const[i,m]of l)MODE[i]=m},
 pontszabaly:h=>{must(/^[0-9a-f]{16}$/.test(h));POINT_RULES=h},
 zarva:c=>{must(!c.length||c.every(isD));CLOSED.splice(0,2,c[0]||'',c[1]||'')}}
+const dueOk=x=>isD(x[0])&&isD(x[1])&&x[0]<=x[1]&&DUE_KIND[x[2]]
 function applyData(D){D=plain(D);if(D?.v!==1||!D.reszek||!isD(String(D.ellenorizve).slice(0,10)))return false;if(Date.parse(D.ellenorizve)>Date.now()+1728e5)return false;const old=LIVE.reszek,good={};let n=0;for(const k in APPLY)if(D.reszek[k])try{APPLY[k](D.reszek[k]);good[k]=D.reszek[k];n++}catch(e){console.warn('kihagyva: '+k);if(old[k])try{APPLY[k](old[k]);good[k]=old[k]}catch{}}else if(old[k])good[k]=old[k]
 if(!n)return false;LIVE={...D,reszek:good};return true}
 applyData(ADAT)
@@ -931,9 +982,9 @@ fav=fav.map(x=>{if(!Array.isArray(x))return x;const i=data.findIndex(a=>a[1]===x
 let lastPull=0
 async function pull(){if(!DATA_URL||Date.now()-lastPull<18e5)return;lastPull=Date.now();try{const r=await fetch(DATA_URL,{cache:'no-store',credentials:'omit'});if(!r.ok)return;const D=await r.json();if(!qrURL&&D.v===1){qrURL=SITE_URL;if(page===18)drawQR()}if(!(D.ellenorizve>LIVE.ellenorizve)||!applyData(D))return
 try{localStorage.kgkAdat=JSON.stringify(LIVE)}catch{}
-if(prefs.remind)remind(true);if(![4,7,8,12,18,24].includes(page))render()}catch{lastPull=0}}
+syncRem();if(![4,7,8,12,18,24].includes(page))render()}catch{lastPull=0}}
 addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('online',pull)
 addEventListener('hashchange',()=>{if(route()!==page){leave(route());page=route();render();scrollTo(0,0)}})
-page=route();render();pull();if(prefs.remind)remind(true)
+page=route();render();pull();syncRem()
 if(document.body){setLanguage(english);new MutationObserver(localise).observe(document.body,{childList:true,subtree:true})}
 </script></html>
