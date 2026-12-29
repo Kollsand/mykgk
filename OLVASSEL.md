@@ -57,6 +57,10 @@ Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített pró
 - Új oldalról vagy menüpontról csak jelzés készül (`frissito/ismert.json` tárolja a már ismerteket), az appba magától nem kerül be.
 - Ha egyszerre sok link tűnik el, semmi nem változik, csak jelzés készül.
 
+## Kikapcsolt gomb: KGK Karrier
+
+Az állásportál gombja kész, de nem jelenik meg, amíg az oldal tesztfelület. Élesítés: `src/kapcsolok.json`, `"karrier": "be"`, utána `build.py` és `linklista.py`. A frissítő jelez, ha a tesztfelirat eltűnik az oldalról.
+
 ## iOS
 Mac nélkül is fordítható: Actions > iOS-próba > Run workflow. Ez aláírás nélkül lefordítja, elindítja a szimulátorban, és a képernyőképet az `ios-kep` ágra teszi. iOS 17 kell hozzá. Natív részek: értesítés a határidők előtt, naptárba mentés, megosztás, „Következő határidő” widget. Az áruházi szöveg, az ellenőrzőlista és a TestFlight lépései: `ios/ARUHAZ.md`.
 

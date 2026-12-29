@@ -5,6 +5,10 @@ s=(d/'app.html').read_text()
 nev=json.loads((d/'nev.json').read_text());HU,EN=nev['hu'],nev['en']
 assert all(0<len(x)<31 and not set(x)&set('<>&"\'\\`{}') for x in nev.values())
 s=s.replace('{{NEV}}',HU).replace('{{NAME}}',EN).replace('{{SZLOGEN}}',nev['szlogen_hu']).replace('{{SLOGAN}}',nev['szlogen_en'])
+# Kikapcsolt rész egyáltalán nem kerül a kész oldalba. Élesítés: src/kapcsolok.json, "be".
+for k,v in json.loads((d/'kapcsolok.json').read_text()).items():
+    assert v in('be','ki'); n=re.escape(k.upper())
+    s,c=re.subn(r'/\*%s\{\*/([\s\S]*?)/\*\}%s\*/'%(n,n),r'\1' if v=='be' else '',s); assert c,k
 cim=(d/'cim.txt').read_text().strip()
 assert not cim or cim.startswith('https://') and cim.endswith('/')
 s=s.replace("/*SITE*/''",json.dumps(cim))

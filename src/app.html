@@ -398,7 +398,7 @@ till('2026-12-29',WARN('FOSZK: ma 23:59-ig töltsd fel a záródolgozatot','FOSZ
 +BX('Mielőtt elkezded','Before you start',O(['Olvasd el a szakod gyakorlati szabályzatát.','Read the internship rules of your programme.'],['Írasd alá és pecsételtesd le a céggel az együttműködési megállapodást.','Have the company sign and stamp the cooperation agreement.'],['Két eredeti példányt adj le az 1. számú melléklettel, két héttel a kezdés előtt.','Hand in two original copies with annex 1, two weeks before you start.']),P('Beszkennelt vagy e-mailben küldött példányt nem fogadnak el.','Scanned or e-mailed copies are not accepted.'),P('Ha iskolaszövetkezeten keresztül dolgozol, a megállapodást és az igazoló lapot a szövetkezet írja alá, a többit a gyakorlati hely.','If you work through a student cooperative, it signs the agreement and the certificate, and the workplace signs the rest.'))
 +BX('Amikor végeztél','When you finish',P('Eredetiben add le, legkésőbb a gyakorlatot követő hét utolsó napján:','Hand in the originals by the last day of the week after your internship:'),U(['igazoló lap','certificate of completion'],['kompetenciaértékelő lap','competence assessment form'],['munkanapló','work diary'],['szakmai beszámoló, ha nappali alapképzésre jársz','professional report, if you are a full-time bachelor student']))
 +BX('Hová vidd és kit kérdezz?','Where to go and whom to ask',P('Dékáni Hivatal, TA épület, 1. emelet, 125-ös iroda. Munkaidőn kívül a TA 137-es iroda melletti postaládába is bedobhatod.',"Dean's Office, building TA, 1st floor, room 125. Outside office hours use the drop box next to room TA 137."),'<p><a class="lnk" href="tel:+3616665204">+36 1 666 5204</a><br>'+MAIL('szakmaigyakorlat@kgk.uni-obuda.hu')+'</p>')
-+title(T('Letölthető lapok','Forms to download'))+list([...DOC_INT,21])],
++title(T('Letölthető lapok','Forms to download'))+list([...DOC_INT,21])/*KARRIER{*/+title(T('Helyet keresel?','Looking for a placement?'))+list([karrierId])/*}KARRIER*/],
 ['Specializációválasztás','Choosing a specialisation','specializacio-valasztas',()=>
 BX('Így kerülsz be','How places are decided',U(['Rangsorolod a szakodon elérhető specializációkat.','You rank the specialisations offered in your programme.'],['Akinek magasabb az átlaga, előnyben van.','Students with a higher average have priority.'],['Specializáció csak elegendő jelentkezővel indul.','A specialisation starts only with enough applicants.'],['Ha mindet rangsorolod, az egyikre biztosan bekerülsz. Ha nem, oda sorolnak, ahol marad hely.','If you rank all of them, you will get one of them. If not, you are placed wherever there is room.']))
 +BX('A Neptunban','In Neptun',O(['Nyisd meg: Menü, Tanulmányok, Modulválasztás.','Open Menu, Studies, Module selection.'],['Indítsd el a „Modulválasztás kezdése” gombbal.','Start with the “Begin module selection” button.'],['Válaszd ki a félévet és az időszakot, majd vedd fel a modulokat sorrendben.','Pick the semester and period, then add modules in order.'],['A sorrenden az időszak végéig változtathatsz.','You can change the order until the period ends.']),P('Az időszak kezdetét és végét a Neptun ugyanitt mutatja.','Neptun shows the start and end of the period on the same page.'))
@@ -462,6 +462,7 @@ return closedNote()+'<h1>Hallgatóknak</h1>'+title(T('Belépés','Sign in'))+'<d
 +(n.length?title(T('Következik a félévben','Next in the semester'),'<button onclick="go(17)">'+T('Teljes félév ›','Whole semester ›')+'</button>')+'<ol class="sem">'+n.slice(0,4).map(x=>semItem(x,d,n[0])).join('')+'</ol>':title('Félévi menetrend')+list([4]))
 +title(T('Tudnivalók röviden','Key information'))+list(GUIDE_IDS)
 +title(T('Tanulás','Studying'))+list([libId,thesisId,6,33])
+/*KARRIER{*/+title(T('Karrier','Career'))+list([karrierId,21])/*}KARRIER*/
 +officeBox()
 +title(T('Ügyintézés','Administration'))+list([mapIndex,freshId,14,5])
 +title(T('Oktatók','Teaching staff'))+list([data.findIndex(a=>a[1]===8),20])
@@ -622,6 +623,7 @@ function rulesPage(){return '<button onclick="go(16)">'+T('‹ Hallgatóknak','�
 +title(T('Gyakorlat és kutatás','Practice and research'))+list([7,coopId,tdkId])
 +title(T('Egyetemi élet','University life'))+list([ethicsId,dormId,itLawId])
 +title(T('Kar és egyetem','Faculty and university'))+list([facultyLawId,allRulesId])}
+/*KARRIER{*/const karrierId=resource('KGK Karrier',base+'karrier/',T('Állások és gyakornoki helyek','Jobs and internships'));data[karrierId][5]='allas munka gyakornok szakmai gyakorlat job career internship';/*}KARRIER*/
 /* ===== 0.12: friss adatok ===== */
 const ADAT=/*ADAT*/null,SEEN=/*SEEN*/{},DYN=data.length
 let LIVE=ADAT
