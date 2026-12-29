@@ -58,7 +58,7 @@ Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített pró
 - Ha egyszerre sok link tűnik el, semmi nem változik, csak jelzés készül.
 
 ## iOS
-Mac, Xcode 16 és Apple fejlesztői fiók kell. Nyisd meg a `KGKIranytu.xcodeproj`-t, állítsd be a saját Team-et és azonosítót, majd Product > Archive és TestFlight. Még nem lett lefordítva.
+Mac nélkül is fordítható: Actions > iOS-próba > Run workflow. Ez aláírás nélkül lefordítja, elindítja a szimulátorban, és a képernyőképet az `ios-kep` ágra teszi. iOS 17 kell hozzá. Natív részek: értesítés a határidők előtt, naptárba mentés, megosztás, „Következő határidő” widget. Az áruházi szöveg, az ellenőrzőlista és a TestFlight lépései: `ios/ARUHAZ.md`.
 
 ## Eltérések a kari honlapon, amelyeket érdemes tisztázni
 - Részletfizetési és díjcsökkentési kérelem határideje: a félévkezdési oldal szerint a regisztrációs hét első napja, a nyomtatványoknál a 2–12. oktatási hét.
