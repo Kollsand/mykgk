@@ -13,3 +13,5 @@ android/output/
 jelentes.txt
 gond.txt
 __pycache__/
+ios/MyKGKWidget/alap.json
+ios/MyKGKWidget/forras.json

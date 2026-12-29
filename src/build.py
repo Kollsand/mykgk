@@ -30,3 +30,9 @@ v=o/'android/res/values'
 if v.exists():(v/'nev.xml').write_text('<resources><string name="app_name">%s</string></resources>\n'%HU)
 x=o/'ios/KGKIranytu.xcodeproj/project.pbxproj'
 if x.exists():x.write_text(re.sub(r'(CFBundleDisplayName = )"[^"]*"',lambda m:m[1]+'"'+HU+'"',x.read_text()));(o/'ios/KGKIranytu/index.html').write_text((o/'proba.html').read_text())
+# A widget saját másolata: net nélkül is van mit mutatnia.
+g=o/'ios/MyKGKWidget'
+if g.exists():
+    a=json.loads((w/'adatok.json').read_text())
+    (g/'alap.json').write_text(json.dumps({'reszek':{'menetrend':a['reszek']['menetrend']}},ensure_ascii=False))
+    (g/'forras.json').write_text(json.dumps({'nev':HU,'cim':cim+'adatok.json' if cim else ''},ensure_ascii=False))
