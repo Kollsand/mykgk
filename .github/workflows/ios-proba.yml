@@ -29,9 +29,15 @@ jobs:
           xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" dd/Build/Products/Release-iphonesimulator/KGKIranytu.app
           mkdir kep
-          for o in kezdolap hallgatoknak felev; do
+          # A felhős szimulátor lassú: az üres (kis méretű) képet újra elkészíti, és ha 80 mp után is üres, hibát jelez.
+          for o in kezdolap hallgatoknak jatek felev; do
             xcrun simctl launch --terminate-running-process "$id" hu.kgkiranytu.proba -oldal $o
-            sleep 20; xcrun simctl io "$id" screenshot kep/ios-$o.png
+            for k in 1 2 3 4; do
+              sleep 20; xcrun simctl io "$id" screenshot kep/ios-$o.png
+              m=$(stat -f%z kep/ios-$o.png); echo "$o: $((k*20)) mp, $m bájt"
+              [ "$m" -gt 150000 ] && break
+            done
+            [ "$m" -gt 150000 ] || echo "::error::Üres maradt: $o"
           done
           ls dd/Build/Products/Release-iphonesimulator/KGKIranytu.app/PlugIns
           xcrun simctl list devices | grep "$id" | tee kep/eszkoz.txt
