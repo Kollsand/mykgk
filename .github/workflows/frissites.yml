@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Adatok beolvasása és ellenőrzése
-        env: { ELFOGAD: '${{ inputs.elfogad }}', TELJES: "${{ github.event_name != 'schedule' && '1' || '0' }}" }
+        env: { ELFOGAD: '${{ inputs.elfogad }}', TELJES: "${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}" }
         run: |
           set -o pipefail
           if [ -n "$ELFOGAD" ]; then set -- --elfogad "$ELFOGAD"; else set --; fi

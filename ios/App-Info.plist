@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict><key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>mykgk</string><key>CFBundleURLSchemes</key><array><string>mykgk</string></array></dict></array><key>CFBundleLocalizations</key><array><string>hu</string><string>en</string></array></dict></plist>
+<plist version="1.0"><dict><key>BGTaskSchedulerPermittedIdentifiers</key><array><string>hu.kgkiranytu.proba.hirek</string></array><key>UIBackgroundModes</key><array><string>fetch</string></array><key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>mykgk</string><key>CFBundleURLSchemes</key><array><string>mykgk</string></array></dict></array><key>CFBundleLocalizations</key><array><string>hu</string><string>en</string></array></dict></plist>

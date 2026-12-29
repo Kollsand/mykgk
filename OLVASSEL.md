@@ -1,4 +1,4 @@
-# MyKGK 0.33
+# MyKGK 0.34
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -96,3 +96,10 @@ Az egyetem nevének és arculatának nyilvános használatához a Kar jóváhagy
 
 ## Intézményi pontok
 A pontszámító listája (`INST` az `src/app.html`-ben) az egyetem 2027-es táblázatából készült: https://felveteli.uni-obuda.hu/alapkepzes-alapszak-bsc/ . A frissítő figyeli a táblázat ujjlenyomatát (`pontszabaly`). Ha változik, az app figyelmeztet, és hibajegy nyílik. Ilyenkor javítsd a listát, majd írd át az ujjlenyomatot a `frissito/ellenorzott.json`-ban.
+
+## Saját határidők és értesítések
+
+- **Saját határidőim** (`#hataridoim`): szak, munkarend és záróvizsgáztató intézet szerint szűr. A szak és az intézet párosítása (`EXAM_INST`) a kari `zarovizsga` oldal tételsoraiból való, kézi lista. A dátumokat a frissítő olvassa (`menetrend`, `hataridok`, `szakdolgozat`).
+- **Naptárfájlok:** `eszkoz/naptar.mjs` az app saját számításából írja a `web/naptar/*.ics` fájlokat minden összeállításkor (Node kell hozzá). A böngészős változat ezekre iratkozik fel.
+- **Értesítések** (`#ertesitesek`): alapból minden ki van kapcsolva. Hírek és események: a böngészős változat megnyitáskor jelez. A telepített app a háttérben, szerver nélkül nézi meg az `adatok.json` fájlt (Android: `Ertesito.java`, iPhone: `NewsWatch` az `App.swift`-ben), és hét nap alatt legfeljebb kétszer szól.
+- **Androidos próba telefon nélkül:** `eszkoz/proba/ErtesitoProba.java`. Valódi telefonon még nem futott.

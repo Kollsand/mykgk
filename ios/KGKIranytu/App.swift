@@ -1,3 +1,4 @@
+import BackgroundTasks
 import EventKitUI
 import SwiftUI
 import UserNotifications
@@ -15,6 +16,7 @@ struct KGKIranytuApp: App {
                 // A widget a félévi határidőkhöz visz.
                 .onOpenURL { url in page = url.host() }
         }
+        .backgroundTask(.appRefresh(NewsWatch.id)) { await NewsWatch.check() }
     }
 }
 
@@ -102,6 +104,8 @@ struct WebApp: UIViewRepresentable {
             case "megosztas": share(body["szoveg"] as? String ?? ""); replyHandler("ok", nil)
             case "emlekezteto":
                 Task { replyHandler(await remind(body), nil) }
+            case "hirek":
+                Task { replyHandler(await NewsWatch.set(body), nil) }
             default: replyHandler(nil, "ismeretlen")
             }
         }
@@ -170,12 +174,81 @@ struct WebApp: UIViewRepresentable {
 
         nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                                 didReceive response: UNNotificationResponse) async {
-            await show("felev")
+            await show(response.notification.request.content.userInfo["oldal"] as? String ?? "hataridoim")
         }
 
         nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
             [.banner, .sound]
         }
+    }
+}
+
+/// Új hír és esemény figyelése szerver nélkül. A rendszer dönti el, mikor engedi futni; hét nap alatt legfeljebb kétszer szól.
+enum NewsWatch {
+    static let id = "hu.kgkiranytu.proba.hirek"
+    private static let weekly = 2
+
+    static func set(_ body: [String: Any]) async -> String {
+        let on = body["hirek"] as? Bool == true || body["esemenyek"] as? Bool == true
+        let center = UNUserNotificationCenter.current()
+        if on, body["kerdez"] as? Bool == true { _ = try? await center.requestAuthorization(options: [.alert, .sound]) }
+        let store = UserDefaults.standard
+        store.set(body["hirek"] as? Bool == true, forKey: "hir.hirek")
+        store.set(body["esemenyek"] as? Bool == true, forKey: "hir.esemenyek")
+        store.set(body["en"] as? Bool == true, forKey: "hir.en")
+        store.set(body["latott"] as? [String] ?? [], forKey: "hir.latott")
+        store.set(body["url"] as? String, forKey: "hir.url")
+        guard on else { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: id); return "ok" }
+        guard await center.notificationSettings().authorizationStatus == .authorized else { return "tiltva" }
+        schedule()
+        return "ok"
+    }
+
+    private static func schedule() {
+        let request = BGAppRefreshTaskRequest(identifier: id)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 6 * 3600)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    static func check() async {
+        let store = UserDefaults.standard
+        let news = store.bool(forKey: "hir.hirek"), events = store.bool(forKey: "hir.esemenyek")
+        guard news || events else { return }
+        schedule()
+        guard let url = URL(string: store.string(forKey: "hir.url") ?? ""), url.scheme == "https",
+              let (data, reply) = try? await URLSession.shared.data(from: url), (reply as? HTTPURLResponse)?.statusCode == 200,
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let parts = root["reszek"] as? [String: Any] else { return }
+        var seen = store.stringArray(forKey: "hir.latott") ?? []
+        var fresh: [(link: String, title: String)] = []
+        if news {
+            for row in parts["hirek"] as? [[Any]] ?? [] where row.count > 1 {
+                if let title = row[0] as? String, let link = row[1] as? String { fresh.append((link, title)) }
+            }
+        }
+        let newsCount = fresh.filter { !seen.contains($0.link) }.count
+        if events {
+            for row in parts["esemenyek"] as? [[String: Any]] ?? [] {
+                if let title = row["n"] as? String, let link = row["u"] as? String { fresh.append((link, title)) }
+            }
+        }
+        fresh.removeAll { seen.contains($0.link) }
+        let now = Date().timeIntervalSince1970
+        var sent = (store.array(forKey: "hir.mikor") as? [Double] ?? []).filter { now - $0 < 7 * 86400 }
+        guard let first = fresh.first, sent.count < weekly,
+              await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized else { return }
+        let en = store.bool(forKey: "hir.en")
+        let content = UNMutableNotificationContent()
+        content.title = fresh.count == 1 ? (en ? "New from the faculty" : "Új a Karon")
+            : (en ? "\(fresh.count) new items from the faculty" : "\(fresh.count) újdonság a Karon")
+        content.body = first.title
+        content.sound = .default
+        content.userInfo = ["oldal": newsCount == 0 ? "esemenyek" : "hirek"]
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "hirek-\(Int(now))", content: content, trigger: nil))
+        seen += fresh.map(\.link)
+        sent.append(now)
+        store.set(seen, forKey: "hir.latott")
+        store.set(sent, forKey: "hir.mikor")
     }
 }

@@ -9,7 +9,7 @@ apk=$(python3 -c "import json,re,unicodedata as u;n=json.load(open('../src/nev.j
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/assets" "$t/c" output
 sed 's/target="_blank"/target="_self"/g' ../proba.html > "$t/assets/index.html"
-javac -nowarn --release 8 -cp "$ANDROID_JAR" -d "$t/c" MainActivity.java 2>&1 | grep -v JAVA_TOOL || true
+javac -nowarn --release 8 -cp "$ANDROID_JAR" -d "$t/c" MainActivity.java Ertesito.java 2>&1 | grep -v JAVA_TOOL || true
 java -cp "$R8_JAR" com.android.tools.r8.D8 --release --min-api 26 --lib "$ANDROID_JAR" --output "$t" "$t"/c/hu/kgkiranytu/proba/*.class
 aapt package -f -M AndroidManifest.xml -I "${RES_JAR:-$ANDROID_JAR}" -S res -A "$t/assets" -F "$t/raw.apk"
 (cd "$t" && zip -qj raw.apk classes.dex)
