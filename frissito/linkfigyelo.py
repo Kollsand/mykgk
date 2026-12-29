@@ -26,7 +26,7 @@ def ker(u):
     """Egyetlen lépés: (válaszkód vagy 0, átirányítás célja)."""
     r = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (compatible; tajekoztato-frissito)'})
     try:
-        with NYITO.open(r, timeout=20) as f:
+        with NYITO.open(r, timeout=10) as f:
             return f.status, ''
     except urllib.error.HTTPError as e:
         return e.code, urllib.parse.urljoin(u, e.headers.get('Location') or '') if 300 <= e.code < 400 else ''

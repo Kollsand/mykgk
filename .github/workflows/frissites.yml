@@ -32,7 +32,8 @@ jobs:
           git diff --cached --quiet && exit 0
           git diff --cached --quiet -- web/adatok.json || echo 'uj=igen' >> "$GITHUB_OUTPUT"
           git -c user.name='adatfrissito' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Friss adatok a kari honlapról'
-          git push
+          # Ha közben más változás érkezett, arra ráépítve próbáljuk újra.
+          git push || { git pull --rebase -X theirs && git push; }
       - name: Jelzés, ha valamit át kell nézni
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
