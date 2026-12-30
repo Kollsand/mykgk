@@ -1,4 +1,4 @@
-# MyKGK 0.55
+# MyKGK 0.56
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -75,7 +75,7 @@ A béta idejére a lábléc címe a `src/kapcsolok.json` `hibajelzes` sorában v
 
 ## Ajánló a kezdőlapon
 
-A kezdőlap a 100 napon belül induló szakirányú képzéseket ajánlja, egyetlen kártyán (`adCard`). Az indulás hónapja a honlapról jön (`szakirany`), a kártya a kezdő hónap első napján magától lekerül. A honlap nem közöl jelentkezési határidőt, ezért az nincs a kártyán. Külső hirdetés nem kerül ide.
+A kezdőlap a 100 napon belül induló szakirányú képzéseket ajánlja, egyetlen kártyán (`adCard`). Az indulás hónapja a honlapról jön (`szakirany`), a kártya a kezdő hónap első napján, vagy a `JELENTK` listában megadott nap után magától lekerül. A honlap nem közöl jelentkezési határidőt, ezért azt kézzel írjuk be (`JELENTK`). Külső hirdetés nem kerül ide.
 
 ## Szakoldalak
 
