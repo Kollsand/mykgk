@@ -445,9 +445,9 @@ if(!e||deep)continue
 if(k==='DTSTART')e.a=when(v,key);else if(k==='DTEND')e.b=when(v,key);else if(k==='SUMMARY')e.n=un(v);else if(k==='LOCATION')e.h=un(v);else if(k==='STATUS')e.s=v.trim();else if(k==='RRULE')e.r=Object.fromEntries(v.trim().split(';').map(x=>x.split('=')));else if(k==='EXDATE')e.x.push(...v.split(',').map(x=>when(x,key)))
 else if(k==='END'){const z=e;e=null
 if(!z.a||z.a.length<16||!z.n||z.s==='CANCELLED')continue
-// Neptun: „Tárgy ( - KURZUSKÓD) - Oktató - Tanóra”
+// Neptun: „Tárgy ( - KURZUSKÓD) - Oktató - Tanóra”, az óbudai oktatói naptárban „Tárgy (TÁRGYKÓD) - GI/N/2/I3 - Oktató  - Órarend”
 const m=z.n.match(/^(.*?)\s*\(\s*(?:-\s*)?([^()]*)\)\s*-\s*(?:.*\s-\s)?([^-]+)$/),end=z.n.match(/^(.*)\s-\s(Tanóra|Vizsga|Konzultáció|Feladat|Óra|Class|Exam)$/i)
-const name=m?m[1]:end?end[1]:z.n,kind=(m?m[3]:end?end[2]:'').trim(),code=m?m[2].trim():''
+const name=m?m[1]:end?end[1]:z.n,kind0=(m?m[3]:end?end[2]:'').trim(),group=(z.n.match(/\)\s+-\s+([^\s]+\/[^\s]+)\s+-\s/)||[])[1],kind=/^Órarend$/i.test(kind0)?group||'':kind0,code=m?m[2].trim():''
 const add=d=>{if(d>=from&&!z.x.some(x=>x.slice(0,10)===d))out.push([d+z.a.slice(10),z.b&&z.b.length>15?z.b.slice(11):'',name.slice(0,160),(z.h||'').slice(0,80),kind.slice(0,30),code.slice(0,40)])}
 const d0=z.a.slice(0,10)
 if(!z.r||!/^(WEEKLY|DAILY)$/.test(z.r.FREQ)){add(d0);continue}
