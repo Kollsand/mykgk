@@ -42,7 +42,7 @@ A nyilvános oldal `noindex` jelzéssel készül, így a keresők nem veszik fel
 Tároló: `kollsand/mykgk`, cím: https://kollsand.github.io/mykgk/ (`src/cim.txt`).
 1. Csak a `.gitignore` szerint engedett fájlok kerüljenek fel. Az aláírókulcs és az APK soha.
 2. Settings > Pages > Source: GitHub Actions.
-3. Actions > Adatfrissítés > Run workflow. A 2. lépés nélkül csak az adatfájl frissül. Utána óránként magától fut: ilyenkor csak azt az oldalt olvassa újra, amelyik a honlap szerint módosult, naponta egyszer mindet. Ha a honlap nem válaszol, minden adat a régi marad.
+3. Actions > Adatfrissítés > Run workflow. A 2. lépés nélkül csak az adatfájl frissül. Utána magától fut, a cél az óránkénti olvasás. A GitHub az ütemezett indítások egy részét kihagyja vagy késve indítja, ezért óránként négy alkalom van kiírva, és a `kapu` lépés átugorja azt, amelyik előtt 50 percen belül már volt olvasás. Pontos óránkéntiséget így sem lehet ígérni. Kézi indításnál a `teljes` mezőbe írt 1 mindent újraolvas. Olvasáskor: ilyenkor csak azt az oldalt olvassa újra, amelyik a honlap szerint módosult, naponta egyszer mindet. Ha a honlap nem válaszol, minden adat a régi marad.
 
 Ha valamit át kell nézni, a tárolóban hibajegy nyílik „Átnézendő adat a kari honlapon” címmel. Nyilvános tárolóban a GitHub 60 nap tétlenség után leállíthatja az időzítést, ezt az Actions oldalon lehet visszakapcsolni.
 

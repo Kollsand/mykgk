@@ -1,26 +1,51 @@
 name: Adatfrissítés
 on:
   schedule:
-    - cron: '43 * * * *'   # óránként
+    # A GitHub az ütemezett indítások egy részét kihagyja, ezért óránként négy alkalmat adunk.
+    # A „kapu” gondoskodik róla, hogy a kari honlapot így is legfeljebb óránként egyszer olvassuk.
+    - cron: '8,23,38,53 * * * *'
   workflow_dispatch:
     inputs:
       elfogad:
         description: 'Ellenőrzött, visszatartott részek vesszővel (pl. dijak)'
         default: ''
+      teljes:
+        description: 'Minden oldal újraolvasása (1 = igen)'
+        default: '0'
   push:
     branches: [main]
     paths: ['src/**', 'frissito/**', '.github/workflows/**']
 concurrency: { group: frissites, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
+  kapu:
+    runs-on: ubuntu-latest
+    permissions: { actions: read }
+    outputs: { mehet: '${{ steps.k.outputs.mehet }}' }
+    steps:
+      - name: Volt-e olvasás az elmúlt 50 percben
+        id: k
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mehet=igen
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            ota=$(date -u -d '50 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+            for r in $(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/frissites.yml/runs" -f created=">=$ota" -f per_page=20 --jq ".workflow_runs[]|select(.id!=$GITHUB_RUN_ID)|.id"); do
+              v=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$r/jobs" --jq '[.jobs[]|select(.name=="frissit" and .conclusion!="skipped")]|length')
+              if [ "$v" != 0 ]; then mehet=nem; echo "Nemrég volt olvasás: $r"; break; fi
+            done
+          fi
+          echo "mehet=$mehet" | tee -a "$GITHUB_OUTPUT"
   frissit:
+    needs: kapu
+    if: needs.kapu.outputs.mehet == 'igen'
     runs-on: ubuntu-latest
     permissions: { contents: write, issues: write, pages: read }
     outputs: { kint: '${{ steps.p.outputs.kint }}' }
     steps:
       - uses: actions/checkout@v7
       - name: Adatok beolvasása és ellenőrzése
-        env: { ELFOGAD: '${{ inputs.elfogad }}', TELJES: "${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}" }
+        env: { ELFOGAD: '${{ inputs.elfogad }}', TELJES: "${{ inputs.teljes == '1' && '1' || '0' }}" }
         run: |
           set -o pipefail
           if [ -n "$ELFOGAD" ]; then set -- --elfogad "$ELFOGAD"; else set --; fi
