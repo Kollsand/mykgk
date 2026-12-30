@@ -1,4 +1,4 @@
-# MyKGK 0.72
+# MyKGK 0.73
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -78,6 +78,10 @@ Az oldalak alján kiemelt rész kér észrevételt és ötletet („Észrevétel
 A felvételizőknek és a hallgatóknak közös kezdőlapja van (`homePage`): felül váltakozó felvételi banner (`felBanner`), alatta belépések, a következő hallgatói határidő, a legközelebbi esemény és a hírek. A banner és a Képzések oldal sárga gombja a Felvételi oldalra visz (`felPage`, `#felveteli`): határidő, pontszámítás, játék, nyílt napok, jelentkezés. Az oktatói és az alumni kezdőlap külön él.
 
 A jelentkezési határidő kézi adat (`FELV_HAT`, forrás: https://felveteli.uni-obuda.hu/alapkepzes-alapszak-bsc/ ), minden évben át kell írni. A nap után a visszaszámláló magától lekerül. A banner fotói (`src/fel-1.jpg`, `src/fel-2.jpg`) a felveteli.uni-obuda.hu oldalról valók.
+
+## Oktatók elérhetősége és fogadóórája (0.73, Sándor kérése)
+
+A névre koppintva az appban látszik a fogadóóra, az e-mail és a telefon. A `frissit.py` `elerheto` része olvassa a három intézet elérhetőségi és fogadóóra-oldaláról, a többi adattal együtt frissül. Csak egyetemi e-mail-címet veszünk át, az óraadók magán- vagy céges címét nem. A nyilvános adatfájlban a cím `[kukac]` alakban áll. Ha a honlapon lévő időszak lejárt, az app ezt kiírja, és e-mailes egyeztetést kér.
 
 ## Ajánló a Képzések oldalon
 

@@ -10,7 +10,7 @@ Kíméletes: óránként csak az oldaltérképet, a hírcsatornákat és a napt�
 újra, ha az oldaltérkép szerint módosult, illetve naponta egyszer mindet. A kérések között szünetet tart.
 A TELJES=1 környezeti változó mindent újraolvastat. Csak a Python alapkönyvtárát használja.
 """
-import calendar, datetime as dt, email.utils, hashlib, html, json, os, pathlib, re, sys, time, urllib.request
+import calendar, datetime as dt, email.utils, hashlib, html, json, os, pathlib, re, sys, time, urllib.request, unicodedata
 import xml.etree.ElementTree as ET
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import linkfigyelo
@@ -44,6 +44,9 @@ SZAKOK = ['gm', 'gi', 'km', 'mm', 'marketing', 'vf', 'gm-foszk', 'km-foszk', 'gi
           SPEC % 'gazdalkodasi-es-menedzsment', SPEC % 'kereskedelem-es-marketing', SPEC % 'muszaki-menedzser']
 OLDALAI['szakok'] = SZAKOK
 OLDALAI['szakirany'] = TOVABB
+FOGADO = [None, INT + 'marketing-menedzsment-es-modszertani-intezet/mui-oktatoinak-fogadoorai',
+          INT + 'uzleti-tudomanyok-es-digitalis-ismeretek-intezet/digi-fogadoorak']
+OLDALAI['elerheto'] = TEACH + FOGADO[1:]
 # Esélyegyenlőség: a kari koordinátor és a Tavaszmező utcai pszichológus elérhetősége. A mentálhigiénés oldalt csak ezzel együtt, naponta olvassuk.
 OLDALAI['esely'] = ['elerhetosegek']
 MENTAL = 'https://uni-obuda.hu/mentalhigienes-tanacsadas-treningek'
@@ -338,6 +341,100 @@ def oktatok(prev):
     return res
 
 
+def nevkulcs(n):
+    n = unicodedata.normalize('NFD', n.lower())
+    n = re.sub(r'[^a-z -]', '', n)
+    return ' '.join(w for w in n.replace('-', ' ').split() if w not in ('dr', 'prof', 'habil', 'phd'))
+
+
+def datum(ho, nap, ev):
+    return dt.date(ev, ho, nap).isoformat()
+
+
+def elerheto(prev):
+    """Oktatók e-mail-címe, telefonja és fogadóórája az intézeti oldalakról. Az e-mail [kukac] alakban marad, hogy a nyilvános adatfájlból ne lehessen könnyen gyűjteni. Csak egyetemi címet veszünk át; az óraadók magáncímét nem."""
+    lista, ido = {}, []
+    ma = dt.date.today()
+
+    def mail(x):
+        m = re.search(r'([\w-]+(?:\.[\w-]+)+)\s*(?:@|\[kukac\]|\(kukac\))\s*((?:[\w-]+\.)*uni-obuda\.hu)', x)
+        return m[1] + '[kukac]' + m[2] if m else ''
+
+    def tel(x):
+        d = re.sub(r'\D', '', re.split(r'mell', x)[0])
+        if len(d) == 7: d = '361' + d
+        return '+' + d if re.fullmatch(r'36\d{8,9}', d) else ''
+
+    def szep(x):
+        x = re.sub(r'\s*·\s*(?:·\s*)*', ' · ', x).strip(' ·,')
+        return re.sub(r'(\d)\s*[-–]\s*(\d)', r'\1–\2', x)
+
+    def ember(n):
+        n = nevkulcs(n.replace('·', ' '))
+        return lista.setdefault(n, ['', '', '', ''])
+
+    # 1. intézet: folyó szöveg, oktatónként egy blokk
+    s = page(TEACH[0]); L = lines(s)
+    fej = [i for i in range(len(L) - 1) if re.match(ROLE + r' ?[–-]', L[i + 1]) and re.fullmatch(NAME, L[i])]
+    need(len(fej) >= 10, 'kevés elérhetőség az 1. intézetnél: %d' % len(fej))
+    for a, b in zip(fej, fej[1:] + [len(L)]):
+        B = L[a + 2:b]; e = ember(L[a])
+        for l in B:
+            if re.match('E-?mail', l) and not e[0]: e[0] = mail(l)
+            if l.startswith('Telefon') and not e[1]: e[1] = tel(l)
+        f = next((i for i, l in enumerate(B) if l.startswith('Fogadóóra')), None)
+        if f is None: continue
+        ora = []
+        for l in B[f + 1:]:
+            m = re.match(r'(%s) ?\([A-Za-z]+\) ?([\d:., –-]+)? ?(.*)$' % '|'.join(d.capitalize() for d in DAYS), l)
+            if m: ora.append([m[1] + ' ' + (m[2] or '').strip(), m[3]])
+            elif ora and not l.startswith('Nap') and re.search(r'T[A-Z]\.|Teams|Személyes|In person|online', l): ora[-1][1] += ' ' + l
+            elif l.startswith('Előre egyeztetett'): ora.append(['', 'Előre egyeztetett időpontban, e-mailben'])
+        for o in ora: o[1] = szep(re.sub(r'\((?:In person|Online)[^)]*?(T[A-Z][\d.]*)?[^)]*\)', lambda m: m[1] or '', o[1]))
+        e[2] = ' · '.join(szep(o[0]) for o in ora if o[0]); e[3] = ' · '.join(dict.fromkeys(o[1] for o in ora if o[1]))
+        if ora and any(o[0] for o in ora) and 'egyeztetés szükséges' in B[f]: e[3] = szep(e[3] + ' · előzetes egyeztetés e-mailben')
+    m = re.search(r'\((\d\d)\.(\d\d)\.? ?[-–] ?(\d\d)\.(\d\d)\.?\)', clean(s))
+    if m:
+        a, b, c, d = map(int, m.groups()); ev = ma.year if (a, b) <= (ma.month, ma.day) else ma.year - 1
+        if (c, d) < (a, b): ev2 = ev + 1
+        else: ev2 = ev
+        ido.append([datum(a, b, ev), datum(c, d, ev2)])
+    else: ido.append(['', ''])
+    # 2–3. intézet: táblázatok
+    for k in (1, 2):
+        for cim, t in tables(page(TEACH[k])):
+            if not t or t[0][:1] != ['Név'] or 'itkárság' in cim: continue
+            h = [x.lower() for x in t[0]]
+            im = next((i for i, x in enumerate(h) if 'mail' in x), None); it = next((i for i, x in enumerate(h) if 'telefon' in x), None)
+            for r in t[1:]:
+                if not r or not re.fullmatch(NAME, r[0]): continue
+                e = ember(r[0])
+                if im is not None and im < len(r): e[0] = e[0] or mail(r[im])
+                if it is not None and it < len(r): e[1] = e[1] or tel(r[it])
+        s = page(FOGADO[k]); n = 0
+        for _, t in tables(re.sub(r'<br[^>]*>|</p>\s*<p[^>]*>', ' · ', s)):
+            if not t or 'Név' not in t[0][0] or 'dőpont' not in ''.join(t[0]): continue
+            jegy = next((r[0].lstrip('*') for r in t[1:] if len(r) == 1 and r[0].startswith('*')), '')
+            for r in t[1:]:
+                if len(r) < 2 or not nevkulcs(r[0].replace('·', ' ')): continue
+                e = ember(r[0]); e[2] = szep(jegy if r[1].strip() == '*' else r[1].replace('*', '')); e[3] = szep(r[2]) if len(r) > 2 else ''; n += 1
+        need(n >= 8, 'kevés fogadóóra (%d. intézet): %d' % (k + 1, n))
+        D = r'(\d{4})\. (%s) (\d{1,2})\.' % '|'.join(MON_LONG)
+        m = re.search(D + r' ?[–-] ?' + D, ' '.join(lines(s)))
+        ido.append([datum(MON_LONG[m[2]], int(m[3]), int(m[1])), datum(MON_LONG[m[5]], int(m[6]), int(m[4]))] if m else ['', ''])
+    # Ugyanaz az ember néha rövidebb névvel szerepel a fogadóóráknál (Nagy Fruzsina, Hoványi-Nagy Fruzsina).
+    for n in [n for n, e in lista.items() if not e[0]]:
+        t = [m for m, e in lista.items() if e[0] and not e[2] and set(n.split()) < set(m.split())]
+        if len(t) == 1: lista[t[0]][2:] = lista.pop(n)[2:]
+    for n, e in lista.items():
+        need(all(len(x) < 420 and not re.search('[<>]', x) for x in e), 'hibás elérhetőség: ' + n)
+    lista = {n: e for n, e in lista.items() if any(e)}
+    regi = len((prev or {}).get('lista', {}))
+    need(len(lista) >= 40 and sum(bool(e[0]) for e in lista.values()) >= .7 * len(lista), 'kevés elérhetőség: %d' % len(lista))
+    need(not regi or .75 <= len(lista) / regi <= 1.5, 'az elérhetőségek száma ugrott: %d helyett %d' % (regi, len(lista)))
+    return {'ido': ido, 'lista': lista}
+
+
 def zarva(prev):
     """Igazgatási szünet a hírcsatornából. Ha nincs ilyen hír, a korábbi marad."""
     for i in ET.fromstring(get('feed/')).iter('item'):
@@ -495,7 +592,7 @@ def pontszabaly(prev):
 
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
          'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'szakdolgozat': szakdolgozat, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly,
-         'szakok': szakok, 'szakirany': szakirany, 'esely': esely}
+         'szakok': szakok, 'szakirany': szakirany, 'esely': esely, 'elerheto': elerheto}
 
 
 def inline(s):
