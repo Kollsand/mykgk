@@ -779,7 +779,7 @@ document.querySelector('nav div').innerHTML=[[0,'Kezdőlap',0,from===1||from>35?
 let html=''
 if(!page){
 let quick=prefs.quick[prefs.role]
-html=adStrip()+newsAlert()+closedNote()+(prefs.role>1?'':'<div class="tabs">'+['Felvételizőknek','Hallgatóknak'].map((n,i)=>'<button class="'+(i===+student?'on':'')+'" onclick="switchAudience('+!!i+')">'+n+'</button>').join('')+'</div>'
+html=newsAlert()+closedNote()+(prefs.role>1?'':'<div class="tabs">'+['Felvételizőknek','Hallgatóknak'].map((n,i)=>'<button class="'+(i===+student?'on':'')+'" onclick="switchAudience('+!!i+')">'+n+'</button>').join('')+'</div>'
 )+profileRow()+(prefs.role===2&&myHours.e.length?hoursCard():'')+(student||prefs.role===2?title(T('Belépés','Sign in'))+'<div class="services">'+svc(0)+svc(1)+svc(2)+'</div>':'')+(prefs.role<2&&!student?gameCard():'')+(!prefs.banner?'':prefs.role>1?'<a class="hero" '+link(prefs.role===2?'hirek':'alumni')+'><b class="tag">ÓBUDAI EGYETEM • KGK</b><h1>'+(prefs.role===2?'Kari hírek':'KGK Alumni')+'</h1><span class="pill">Megnézem '+icon(5)+'</span></a>':!student?heroApplicant():heroStudent())+(student&&myHours.e.length?hoursCard():'')
 +title('Gyorselérés',more('Keresés',4))+'<div class="tiles">'+quick.map(i=>{let[n,u,k]=data[i];return openTag(u,'tile')+'<span class="icon">'+icon(typeof k==="number"?k:8)+'</span>'+n+end(u)}).join('')+'</div>'
 +menu([...(student?[[PERSON,T('Minden hallgatói tudnivaló','All student information'),16]]:prefs.role===2?[[1,T('Oktatói oldal: dátumok, szabályok, gyors válaszok','Staff page: dates, rules, quick answers'),35]]:[]),
@@ -788,7 +788,7 @@ html=adStrip()+newsAlert()+closedNote()+(prefs.role>1?'':'<div class="tabs">'+['
 [7,'Térkép és megközelítés',15],[PERSON,'Oktatók',8],...(student?[]:[[1,'Intézetek',10]]),...(prefs.news?[]:[[8,'Kari hírek',9]]),...(standalone()?[]:[[9,T('Tedd a telefonodra','Put it on your phone'),18]]),
 ...(prefs.role<2&&!student?[[1,T('Oktató vagy? Ide kattints','Teaching staff? Start here'),35]]:[])])
 +(prefs.role<2&&!student&&openDays().length?title(T('Közelgő események','Upcoming events'),more('Események',2))+list(openDays().slice(0,4)):'')+(prefs.news?newsBox():'')
- }else if(page===1)html=programs()
+ }else if(page===1)html=adStrip()+programs()
 else if(page===7)html=calculator()
 else if(page===15)html=campus()
 else if(page===16){staffSeen=false;html=studentPage()}

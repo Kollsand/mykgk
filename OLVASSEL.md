@@ -1,4 +1,4 @@
-# MyKGK 0.62
+# MyKGK 0.63
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -73,9 +73,9 @@ Az oldalak alján kiemelt rész kér észrevételt és ötletet („Észrevétel
 - Óra előtti emlékeztető, alapból kikapcsolva. Telepített appokban helyi értesítés kb. fél órával előtte (Android: 35 perccel előtte nyíló tízperces ablak, takarékos módban késhet; iPhone: legfeljebb 64 előre beállított jelzés, megnyitáskor frissül). Böngészőben naptárfájl készül jelzéssel (`hoursIcs`), feltöltés nélkül.
 - „Küldd el a hallgatónak”: minden nem személyes oldal alján link és QR-kód (`shareBox`, kivételek: `NOSHARE`).
 
-## Ajánló a kezdőlapon
+## Ajánló a Képzések oldalon
 
-A kezdőlap tetején keskeny csík (`adStrip`) ajánlja a 100 napon belül induló szakirányú képzéseket: 4 másodpercenként, oldalra csúszva vált, jelzővonal nélkül, koppintásra a képzés oldala nyílik. A háttér a képzés saját képe a kari honlapról (`AD_IMG`, `src/ad-*.jpg`). Az indulás hónapja a honlapról jön (`szakirany`), a csík a kezdő hónap első napján, vagy a `JELENTK` listában megadott nap után magától lekerül. A honlap nem közöl jelentkezési határidőt, ezért azt kézzel írjuk be a képzés oldalára (`JELENTK`). Külső hirdetés nem kerül ide.
+A Képzések oldal tetején (0.62-ig a kezdőlapon) keskeny csík (`adStrip`) ajánlja a 100 napon belül induló szakirányú képzéseket: 4 másodpercenként, oldalra csúszva vált, jelzővonal nélkül, koppintásra a képzés oldala nyílik. A háttér a képzés saját képe a kari honlapról (`AD_IMG`, `src/ad-*.jpg`). Az indulás hónapja a honlapról jön (`szakirany`), a csík a kezdő hónap első napján, vagy a `JELENTK` listában megadott nap után magától lekerül. A honlap nem közöl jelentkezési határidőt, ezért azt kézzel írjuk be a képzés oldalára (`JELENTK`). Külső hirdetés nem kerül ide.
 
 ## Szakoldalak
 
