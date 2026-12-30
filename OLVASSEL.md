@@ -1,4 +1,4 @@
-# MyKGK 0.67
+# MyKGK 0.68
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -91,7 +91,7 @@ A képzésekre koppintva az appban nyílik egy rövid oldal (`SZAK`, `szakPage`,
 
 Belépő csak a Felvételi oldalon (`#felveteli`) van; a kezdőlapi bannerbe 0.65-ben bekerült, 0.66-ban Sándor kérésére kikerült.
 
-„Indítsd el a céged!” (`#jatek`). Hét cég közül mindig másikat kapsz: okoskulacs (lépésenként négy helyzet, `GAME` és `GAME_MORE`) és hat további (`GAME_TALES`), összesen 80 kérdés. Az első hét játékban mind különböző, utána sem jön vissza ugyanaz a cég három játékon belül. A kezdőkép az éppen következő céget mutatja (`gamePeek`). A kérdések hétköznapi helyzetek (0.42, Sándor kérése): konkrét szereplő, összeg vagy határidő, és a válaszoknak ára is van, nem minden sikerül elsőre. Új kérdésnél is ez a minta. Félbehagyott játék után új cég vagy folytatás választható. A történet és a számok kitaláltak, a szakok leírása a kari honlap képzési céljaira épül.
+„Indítsd el a céged!” (`#jatek`). A végén (0.68, Sándor jóváhagyta) a hozzád illő szak a nagy cím, alatta a felvételi határidő és a pontszámítás; a cég értéke csak lejjebb. Hét cég közül mindig másikat kapsz: okoskulacs (lépésenként négy helyzet, `GAME` és `GAME_MORE`) és hat további (`GAME_TALES`), összesen 80 kérdés. Az első hét játékban mind különböző, utána sem jön vissza ugyanaz a cég három játékon belül. A kezdőkép az éppen következő céget mutatja (`gamePeek`). A kérdések hétköznapi helyzetek (0.42, Sándor kérése): konkrét szereplő, összeg vagy határidő, és a válaszoknak ára is van, nem minden sikerül elsőre. Új kérdésnél is ez a minta. Félbehagyott játék után új cég vagy folytatás választható. A történet és a számok kitaláltak, a szakok leírása a kari honlap képzési céljaira épül.
 
 **Mi a tudományos alapja?** Minden helyzetben négy szemlélet közül lehet választani. Ezek a szakmai érdeklődés Holland-féle modelljére (RIASEC) épülnek, az O*NET alapérdeklődés-listája szerint. A szakokhoz rendelés a mi döntésünk:
 
