@@ -1,4 +1,4 @@
-# MyKGK 0.51
+# MyKGK 0.52
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -124,4 +124,4 @@ A pontszámító listája (`INST` az `src/app.html`-ben) az egyetem 2027-es táb
 
 ## Esélyegyenlőség (`#eselyegyenloseg`, 0.51)
 
-Kézi összefoglaló az egyetem fogyatékossággal élő hallgatókról szóló szabályzatából (2024. március 1-jei változat) és a mentálhigiénés tanácsadás oldaláról. A kari koordinátor és a Tavaszmező utcai pszichológus elérhetőségét a frissítő olvassa (`esely` rész: a kari Elérhetőségek és a mentálhigiénés oldal). A szabályzat változását semmi nem figyeli, évente kézzel érdemes átnézni. A liftekről és akadálymentes bejáratokról nem találtunk nyilvános adatot, ezért az oldal a koordinátorhoz irányít.
+Kézi összefoglaló az egyetem fogyatékossággal élő hallgatókról szóló szabályzatából (2024. március 1-jei változat) és a mentálhigiénés tanácsadás oldaláról. A kari koordinátor és a Tavaszmező utcai pszichológus elérhetőségét a frissítő olvassa (`esely` rész: a kari Elérhetőségek és a mentálhigiénés oldal). A szabályzat változását semmi nem figyeli, évente kézzel érdemes átnézni. A liftek és a TA hátsó bejárata (`LIFT`) Sándor közlése, a honlapon nincs róla adat.
