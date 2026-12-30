@@ -1,4 +1,4 @@
-# MyKGK 0.38
+# MyKGK 0.39
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -60,6 +60,10 @@ Az APK próbakulccsal van aláírva (`android/proba-kulcs/`). A telepített pró
 ## KGK Karrier gomb
 
 Az állásportál indulásáig a gomb „Hamarosan indul · tesztüzem” jelzéssel az appon belül nyit tájékoztatót, a portálra nem visz. Induláskor: `src/kapcsolok.json`, `"karrier": "el"`, utána `build.py`, `linklista.py`, új APK. A frissítő jelez, ha a tesztfelirat eltűnik a portálról. A partneri jelentkezés címét nem linkeljük.
+
+## Hibajelzés címe
+
+A béta idejére a lábléc címe a `src/kapcsolok.json` `hibajelzes` sorában van. A végleges változathoz töröld ki a címet (`""`), és újra a Kar címe áll ott.
 
 ## Oktatóknak és Óráim
 

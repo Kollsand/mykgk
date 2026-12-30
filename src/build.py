@@ -9,6 +9,9 @@ s=s.replace('{{NEV}}',HU).replace('{{NAME}}',EN).replace('{{SZLOGEN}}',nev['szlo
 kar=json.loads((d/'kapcsolok.json').read_text())['karrier']; assert kar in('hamarosan','el')
 # A verziószám egy helyen él: android/AndroidManifest.xml.
 ver=re.search(r'versionName="([\d.]+)"',(o/'android/AndroidManifest.xml').read_text())[1];s=s.replace('{{VER}}',ver)
+# Béta idején ide mennek a hibajelzések. Üresen hagyva a kari cím áll a láblécben.
+hiba=json.loads((d/'kapcsolok.json').read_text()).get('hibajelzes','');assert not hiba or re.fullmatch(r'[\w.-]+@([\w-]+\.)*uni-obuda\.hu',hiba)
+assert s.count('{{HIBAJELZES}}')==1;s=s.replace('{{HIBAJELZES}}',hiba)
 (w/'valtozat.json').write_text(json.dumps({'v':ver}))
 assert s.count('/*KARRIER_EL*/false')==1
 s=s.replace('/*KARRIER_EL*/false','true' if kar=='el' else 'false')
