@@ -1,4 +1,4 @@
-# MyKGK 0.54
+# MyKGK 0.55
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -72,6 +72,10 @@ A béta idejére a lábléc címe a `src/kapcsolok.json` `hibajelzes` sorában v
 - Az óbudai Neptun pontos menüpontját nem tudtuk ellenőrizni, a leírás a Neptun általános útmutatóira épül.
 - Óra előtti emlékeztető, alapból kikapcsolva. Telepített appokban helyi értesítés kb. fél órával előtte (Android: 35 perccel előtte nyíló tízperces ablak, takarékos módban késhet; iPhone: legfeljebb 64 előre beállított jelzés, megnyitáskor frissül). Böngészőben naptárfájl készül jelzéssel (`hoursIcs`), feltöltés nélkül.
 - „Küldd el a hallgatónak”: minden nem személyes oldal alján link és QR-kód (`shareBox`, kivételek: `NOSHARE`).
+
+## Ajánló a kezdőlapon
+
+A kezdőlap a 100 napon belül induló szakirányú képzéseket ajánlja, egyetlen kártyán (`adCard`). Az indulás hónapja a honlapról jön (`szakirany`), a kártya a kezdő hónap első napján magától lekerül. A honlap nem közöl jelentkezési határidőt, ezért az nincs a kártyán. Külső hirdetés nem kerül ide.
 
 ## Szakoldalak
 
