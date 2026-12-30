@@ -1,4 +1,4 @@
-# MyKGK 0.42
+# MyKGK 0.43
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -68,7 +68,7 @@ A béta idejére a lábléc címe a `src/kapcsolok.json` `hibajelzes` sorában v
 ## Oktatóknak és Óráim
 
 - `#oktatoi`: Mai óráim, belépések, féléves dátumok, hallgatói kérdések, szabályok. Az oktató szerepnél a kezdőlapon is ott vannak az órák.
-- `#oraim`: a Neptunból kimentett .ics fájlt olvassa be (`readIcs`), kizárólag a készüléken tárolja (`mykgkOrak`). A naptárlinket nem kérjük el, mert azzal bárki látná az órarendet, és egy weboldal nem is tudná beolvasni. A betöltött fájl nem frissül magától.
+- `#oraim`: a Neptunból kimentett .ics fájlt olvassa be (`readIcs`), kizárólag a készüléken tárolja (`mykgkOrak`). A naptárlinket nem kérjük el, mert azzal bárki látná az órarendet, és egy weboldal nem is tudná beolvasni. A betöltött fájl nem frissül magától. Oktatóknak (`prefs.role===2`) az oldal elöl a naptár-feliratkozás lépéseit mutatja iPhone-ra, Google Naptárra és Outlookra (`hoursLink`, 0.43); a menüpontok az oktatói Neptun „Naptár export” füléről valók. A hallgatói Neptun menüje nincs ellenőrizve.
 - Az óbudai Neptun pontos menüpontját nem tudtuk ellenőrizni, a leírás a Neptun általános útmutatóira épül.
 - Óra előtti emlékeztető, alapból kikapcsolva. Telepített appokban helyi értesítés kb. fél órával előtte (Android: 35 perccel előtte nyíló tízperces ablak, takarékos módban késhet; iPhone: legfeljebb 64 előre beállított jelzés, megnyitáskor frissül). Böngészőben naptárfájl készül jelzéssel (`hoursIcs`), feltöltés nélkül.
 - „Küldd el a hallgatónak”: minden nem személyes oldal alján link és QR-kód (`shareBox`, kivételek: `NOSHARE`).
