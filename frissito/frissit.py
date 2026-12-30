@@ -44,6 +44,9 @@ SZAKOK = ['gm', 'gi', 'km', 'mm', 'marketing', 'vf', 'gm-foszk', 'km-foszk', 'gi
           SPEC % 'gazdalkodasi-es-menedzsment', SPEC % 'kereskedelem-es-marketing', SPEC % 'muszaki-menedzser']
 OLDALAI['szakok'] = SZAKOK
 OLDALAI['szakirany'] = TOVABB
+# Esélyegyenlőség: a kari koordinátor és a Tavaszmező utcai pszichológus elérhetősége. A mentálhigiénés oldalt csak ezzel együtt, naponta olvassuk.
+OLDALAI['esely'] = ['elerhetosegek']
+MENTAL = 'https://uni-obuda.hu/mentalhigienes-tanacsadas-treningek'
 SZUNET = 1.0  # másodperc két kérés között
 KEZ, KERES = {}, [0]
 
@@ -451,6 +454,19 @@ def szakok(prev):
     return out
 
 
+def esely(prev):
+    L = lines(page('elerhetosegek'))
+    i = next((i for i, x in enumerate(L) if 'Esélyegyenlőségi Bizottság kari koordinátor' in x), None)
+    need(i, 'nem található a kari esélyegyenlőségi koordinátor')
+    # A név a beosztás fölött áll: a legközelebbi sor, amelynek minden szava nagybetűs.
+    nev = next((x for x in reversed(L[max(0, i - 4):i]) if re.fullmatch(r'(?:[A-ZÁÉÍÓÖŐÚÜŰ][^\W\d_]*[.-]?(?:[A-ZÁÉÍÓÖŐÚÜŰ][^\W\d_]*)?(?: |$)){2,5}', x)), None)
+    m = re.match(r'szoba: ?(T[^\n]+?)\s+tel: ?(\+36[\d-]+)\s+e-mail: ?(\S+@\S+)', '\n'.join(L[i + 1:i + 5]))
+    need(nev and m, 'hiányos a kari esélyegyenlőségi koordinátor elérhetősége')
+    p = re.search(r'([^\n]+)\n1084 Budapest, (Tavaszmező[^\n]+)\n(\S+@uni-obuda\.hu)', '\n'.join(lines(get('/', MENTAL))))
+    need(p, 'nem található a Tavaszmező utcai pszichológus')
+    return {'nev': nev, 'szoba': m[1], 'tel': m[2], 'mail': m[3], 'pnev': p[1].title(), 'phely': p[2], 'pmail': p[3]}
+
+
 def szakirany(prev):
     """A szakirányú továbbképzések adatai: indulás, idő, óraszám, kredit, jelleg, önköltség félévente."""
     out = {}
@@ -476,7 +492,7 @@ def pontszabaly(prev):
 
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
          'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'szakdolgozat': szakdolgozat, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly,
-         'szakok': szakok, 'szakirany': szakirany}
+         'szakok': szakok, 'szakirany': szakirany, 'esely': esely}
 
 
 def inline(s):

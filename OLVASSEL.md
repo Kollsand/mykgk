@@ -1,4 +1,4 @@
-# MyKGK 0.50
+# MyKGK 0.51
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -121,3 +121,7 @@ A pontszámító listája (`INST` az `src/app.html`-ben) az egyetem 2027-es táb
 - **Naptárfájlok:** `eszkoz/naptar.mjs` az app saját számításából írja a `web/naptar/*.ics` fájlokat minden összeállításkor (Node kell hozzá). A böngészős változat ezekre iratkozik fel.
 - **Értesítések** (`#ertesitesek`): alapból minden ki van kapcsolva. Hírek és események: a böngészős változat megnyitáskor jelez. A telepített app a háttérben, szerver nélkül nézi meg az `adatok.json` fájlt (Android: `Ertesito.java`, iPhone: `NewsWatch` az `App.swift`-ben), és hét nap alatt legfeljebb kétszer szól.
 - **Androidos próba telefon nélkül:** `eszkoz/proba/ErtesitoProba.java`. Valódi telefonon még nem futott.
+
+## Esélyegyenlőség (`#eselyegyenloseg`, 0.51)
+
+Kézi összefoglaló az egyetem fogyatékossággal élő hallgatókról szóló szabályzatából (2024. március 1-jei változat) és a mentálhigiénés tanácsadás oldaláról. A kari koordinátor és a Tavaszmező utcai pszichológus elérhetőségét a frissítő olvassa (`esely` rész: a kari Elérhetőségek és a mentálhigiénés oldal). A szabályzat változását semmi nem figyeli, évente kézzel érdemes átnézni. A liftekről és akadálymentes bejáratokról nem találtunk nyilvános adatot, ezért az oldal a koordinátorhoz irányít.
