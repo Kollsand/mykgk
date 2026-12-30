@@ -6,5 +6,25 @@
  "projektmunka": "bc2718008a6d57f5",
  "tanulmanyi-iroda/felevkezdes": "86d72fc4825404e3",
  "tanulmanyi-iroda/formanyomtatvanyok": "3e53fcf2662e2477",
- "pontszabaly": "93050227358f2872"
+ "pontszabaly": "93050227358f2872",
+ "szakok": {
+  "gm": "d83dc3e3d8a85bde",
+  "gi": "42706236e98af8b5",
+  "km": "5103c04ed30039e5",
+  "mm": "f085568c5e566f4d",
+  "marketing": "4c74b684d0284649",
+  "vf": "a4e9c2d33c0c6cd5",
+  "gm-foszk": "a4d2f10e04697c8a",
+  "km-foszk": "5e3fb5a283e2b8e0",
+  "gi-foszk": "18a6969985b3f1e3",
+  "dualis-kepzes": "1e141a646b160faa",
+  "en/ba": "fd40cacc156e7a9e",
+  "en/cm-2": "9ff1eda62df948b2",
+  "en/em": "89ebec9b2b050aa0",
+  "en/bd-2": "8141f216275ddc04",
+  "en/marketing-master": "fd9239f7dc29a419",
+  "specializacio-valasztas/specializaciok-gazdalkodasi-es-menedzsment-szakon-e-tanterv": "f48495321ff1f332",
+  "specializacio-valasztas/specializaciok-kereskedelem-es-marketing-szakon-e-tanterv": "de8e0baefaf98b9b",
+  "specializacio-valasztas/specializaciok-muszaki-menedzser-szakon-e-tanterv": "c9521b9b8bb5e82a"
+ }
 }

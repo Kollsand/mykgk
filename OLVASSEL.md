@@ -1,4 +1,4 @@
-# MyKGK 0.47
+# MyKGK 0.48
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -72,6 +72,10 @@ A béta idejére a lábléc címe a `src/kapcsolok.json` `hibajelzes` sorában v
 - Az óbudai Neptun pontos menüpontját nem tudtuk ellenőrizni, a leírás a Neptun általános útmutatóira épül.
 - Óra előtti emlékeztető, alapból kikapcsolva. Telepített appokban helyi értesítés kb. fél órával előtte (Android: 35 perccel előtte nyíló tízperces ablak, takarékos módban késhet; iPhone: legfeljebb 64 előre beállított jelzés, megnyitáskor frissül). Böngészőben naptárfájl készül jelzéssel (`hoursIcs`), feltöltés nélkül.
 - „Küldd el a hallgatónak”: minden nem személyes oldal alján link és QR-kód (`shareBox`, kivételek: `NOSHARE`).
+
+## Szakoldalak
+
+A képzésekre koppintva az appban nyílik egy rövid oldal (`SZAK`, `szakPage`, 0.48). A díj a kari díjtáblából jön, a szakirányú képzések adatai a honlapról (`szakirany` rész). A bevezetőt, a „Neked való, ha” és a „Mit tanulsz?” részt kézzel írtuk a kari képzési oldalak alapján. A frissítő a `szakok` részben figyeli ezeket az oldalakat; ha valamelyik változik, az app a szak oldalán jelzi, és hibajegy nyílik. Átírás után az új ujjlenyomatot a `frissito/ellenorzott.json` „szakok” részébe kell tenni.
 
 ## Játék
 

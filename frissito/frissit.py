@@ -37,6 +37,13 @@ OLDALAI = {'menetrend': ['felevi-menetrend'], 'dijak': ['teritesi-dijak'], 'felf
            'szakdolgozat': ['szakdolgozat-diplomamunka-zarovizsga'],
            'tovabbkepzes': ['tovabbkepzesek-es-mikrotanusitvanyok'] + TOVABB,
            'pontszabaly': [FELV + 'alapkepzes-alapszak-bsc']}
+# Szakoldalak az appban: a rövid leírás kézzel készült, ezért az eredeti oldalaknak az ujjlenyomatát figyeljük.
+SPEC = 'specializacio-valasztas/specializaciok-%s-szakon-e-tanterv'
+SZAKOK = ['gm', 'gi', 'km', 'mm', 'marketing', 'vf', 'gm-foszk', 'km-foszk', 'gi-foszk', 'dualis-kepzes',
+          'en/ba', 'en/cm-2', 'en/em', 'en/bd-2', 'en/marketing-master',
+          SPEC % 'gazdalkodasi-es-menedzsment', SPEC % 'kereskedelem-es-marketing', SPEC % 'muszaki-menedzser']
+OLDALAI['szakok'] = SZAKOK
+OLDALAI['szakirany'] = TOVABB
 SZUNET = 1.0  # másodperc két kérés között
 KEZ, KERES = {}, [0]
 
@@ -434,6 +441,30 @@ def tovabbkepzes(prev):
     return out
 
 
+def szakok(prev):
+    """A képzési oldalak ujjlenyomata: ha változik, az app a szak oldalán jelzi, és jelentés készül."""
+    out = {}
+    for s in SZAKOK:
+        L = [x for x in lines(page(s)) if not x.startswith('A jelenlegi oldal frissítve')]
+        need(len(L) > 4, 'üres képzési oldal: ' + s)
+        out[s] = hashlib.sha256('\n'.join(L).encode()).hexdigest()[:16]
+    return out
+
+
+def szakirany(prev):
+    """A szakirányú továbbképzések adatai: indulás, idő, óraszám, kredit, jelleg, önköltség félévente."""
+    out = {}
+    for s in TOVABB:
+        t = '\n'.join(lines(page(s)))
+        g = lambda r: (re.search(r, t, re.M) or need(False, 'nem olvasható adat: %s (%s)' % (s, r[:30])))
+        i = g(r'^Képzési idő (\d) félév · (\d+) óra · (\d+) kredit$')
+        dij = int(re.sub(r'\D', '', g(r'^Önköltség (\d[\d. ]+) ?Ft ?/')[1]))
+        need(100_000 <= dij <= 2_000_000, 'szokatlan önköltség: %s %d' % (s, dij))
+        out[s] = {'indul': g(r'^Tervezett indulás:? (.{4,30})$')[1], 'felev': int(i[1]), 'ora': int(i[2]), 'kredit': int(i[3]),
+                  'jelleg': g(r'^Oktatás jellege (.{4,60})$')[1].lower(), 'dij': dij}
+    return out
+
+
 def pontszabaly(prev):
     """Az intézményi pontok szabályának ujjlenyomata. A pontlista az appban kézzel készült, ezért csak figyeljük."""
     h = get('alapkepzes-alapszak-bsc/', FELV)
@@ -444,7 +475,8 @@ def pontszabaly(prev):
 
 
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
-         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'szakdolgozat': szakdolgozat, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly}
+         'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'szakdolgozat': szakdolgozat, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly,
+         'szakok': szakok, 'szakirany': szakirany}
 
 
 def inline(s):
@@ -573,6 +605,8 @@ def main():
     seen = json.loads((pathlib.Path(__file__).parent / 'ellenorzott.json').read_text() or '{}') if (pathlib.Path(__file__).parent / 'ellenorzott.json').exists() else {}
     for s, (h, d, *_) in new['oldalak'].items():
         if s in seen and seen[s] != h: rep.append('ÁTNÉZENDŐ     %s (módosult: %s)' % (s, d))
+    for s, h in new['reszek'].get('szakok', {}).items():
+        if seen.get('szakok', {}).get(s, h) != h: rep.append('ÁTNÉZENDŐ     %s: megváltozott a képzés oldala, az app rövid leírását is nézd át' % s)
     if seen.get('pontszabaly') and new['reszek'].get('pontszabaly', seen['pontszabaly']) != seen['pontszabaly']:
         rep.append('ÁTNÉZENDŐ     intézményi pontok (felveteli.uni-obuda.hu): a pontszámító listáját is frissíteni kell')
     same = {k: v for k, v in old.items() if k != 'ellenorizve'} == {k: v for k, v in new.items() if k != 'ellenorizve'}
