@@ -1,4 +1,4 @@
-# MyKGK 0.60
+# MyKGK 0.61
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -63,7 +63,7 @@ Az állásportál indulásáig a gomb „Hamarosan indul · tesztüzem” jelzé
 
 ## Hibajelzés címe
 
-A béta idejére a lábléc címe a `src/kapcsolok.json` `hibajelzes` sorában van. A végleges változathoz töröld ki a címet (`""`), és újra a Kar címe áll ott.
+Az oldalak alján kiemelt rész kér észrevételt és ötletet („Észrevételed vagy ötleted van?”), koppintásra levelet nyit, a tárgyban a verzióval. A béta idejére a címe a `src/kapcsolok.json` `hibajelzes` sorában van. A végleges változathoz töröld ki a címet (`""`), és újra a Kar címe áll ott, kiemelés nélkül.
 
 ## Oktatóknak és Óráim
 
