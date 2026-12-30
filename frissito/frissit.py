@@ -409,12 +409,15 @@ def szakdolgozat(prev):
     def add(a, b, *t):
         need(0 <= (b - a).days < 200, 'hibás időszak: ' + t[0])
         out.append([a.isoformat(), b.isoformat(), *t])
+    # A bekötött példány leadásának órája; ha nincs a honlapon, üres marad
+    m = re.search(r'(\d\d)[.:](\d\d) óráig fogadják be a dolgozat nyomtatott', ' '.join(L))
+    kotott = m[1] + ':' + m[2] if m else ''
     szelek = {}
     for l in L:
         m = re.match(r'(Pót témaválasztási|Témaválasztási) időszak .*?: ' + D + r'\S* (?:(\d{4})\. )?(%s) (\d{1,2})-ig' % HO, l)
         if m: add(nap(m[2], m[3], m[4]), nap(m[5] or m[2], m[6], m[7]), 'pottema' if m[1][0] == 'P' else 'tema', '', '')
         m = re.search(r'szakdolgozat/diplomamunka feltöltési határideje: ' + D + r'\. \((\w+)\) (\d\d)[.:](\d\d)', l)
-        if m: d = nap(*m.groups()[:4]); add(d, d, 'feltolt', '', m[5] + ':' + m[6])
+        if m: d = nap(*m.groups()[:4]); add(d, d, 'feltolt', kotott, m[5] + ':' + m[6])
         m = re.match(r'Záróvizsga (le)?jelentkezési időszak (kezdete|vége): ' + D + r'\. \((\w+)\) (\d\d)[.:](\d\d)', l)
         if m: szelek[m[1] or '', m[2]] = (nap(*m.groups()[2:6]), m[7] + ':' + m[8])
         m = re.match(r'.*\((KPSZI|MMMI|DIGI)\): (\d{4})\. (%s) ([\d-]+)\. \(([^)]+)\) (\d{1,2}) óra' % HO, l)
