@@ -1,4 +1,4 @@
-# MyKGK 0.63
+# MyKGK 0.64
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -73,6 +73,12 @@ Az oldalak alján kiemelt rész kér észrevételt és ötletet („Észrevétel
 - Óra előtti emlékeztető, alapból kikapcsolva. Telepített appokban helyi értesítés kb. fél órával előtte (Android: 35 perccel előtte nyíló tízperces ablak, takarékos módban késhet; iPhone: legfeljebb 64 előre beállított jelzés, megnyitáskor frissül). Böngészőben naptárfájl készül jelzéssel (`hoursIcs`), feltöltés nélkül.
 - „Küldd el a hallgatónak”: minden nem személyes oldal alján link és QR-kód (`shareBox`, kivételek: `NOSHARE`).
 
+## Kezdőlap és Felvételi oldal (0.64)
+
+A felvételizőknek és a hallgatóknak közös kezdőlapja van (`homePage`): felül váltakozó felvételi banner (`felBanner`), alatta belépések, a következő hallgatói határidő, a legközelebbi esemény és a hírek. A banner és a Képzések oldal sárga gombja a Felvételi oldalra visz (`felPage`, `#felveteli`): határidő, pontszámítás, játék, nyílt napok, jelentkezés. Az oktatói és az alumni kezdőlap külön él.
+
+A jelentkezési határidő kézi adat (`FELV_HAT`, forrás: https://felveteli.uni-obuda.hu/alapkepzes-alapszak-bsc/ ), minden évben át kell írni. A nap után a visszaszámláló magától lekerül. A banner fotói (`src/fel-1.jpg`, `src/fel-2.jpg`) a felveteli.uni-obuda.hu oldalról valók.
+
 ## Ajánló a Képzések oldalon
 
 A Képzések oldal tetején (0.62-ig a kezdőlapon) keskeny csík (`adStrip`) ajánlja a 100 napon belül induló szakirányú képzéseket: 4 másodpercenként, oldalra csúszva vált, jelzővonal nélkül, koppintásra a képzés oldala nyílik. A háttér a képzés saját képe a kari honlapról (`AD_IMG`, `src/ad-*.jpg`). Az indulás hónapja a honlapról jön (`szakirany`), a csík a kezdő hónap első napján, vagy a `JELENTK` listában megadott nap után magától lekerül. A honlap nem közöl jelentkezési határidőt, ezért azt kézzel írjuk be a képzés oldalára (`JELENTK`). Külső hirdetés nem kerül ide.
@@ -83,7 +89,7 @@ A képzésekre koppintva az appban nyílik egy rövid oldal (`SZAK`, `szakPage`,
 
 ## Játék
 
-Belépő csak a kezdőlap „Felvételizőknek” nézetében és az Educatio oldalon van, a Képzéseknél nincs (0.46, Sándor kérése).
+Belépő csak a Felvételi oldalon (`#felveteli`) van (0.64, Sándor kérése).
 
 „Indítsd el a céged!” (`#jatek`). Hét cég közül mindig másikat kapsz: okoskulacs (lépésenként négy helyzet, `GAME` és `GAME_MORE`) és hat további (`GAME_TALES`), összesen 80 kérdés. Az első hét játékban mind különböző, utána sem jön vissza ugyanaz a cég három játékon belül. A kezdőkép az éppen következő céget mutatja (`gamePeek`). A kérdések hétköznapi helyzetek (0.42, Sándor kérése): konkrét szereplő, összeg vagy határidő, és a válaszoknak ára is van, nem minden sikerül elsőre. Új kérdésnél is ez a minta. Félbehagyott játék után új cég vagy folytatás választható. A történet és a számok kitaláltak, a szakok leírása a kari honlap képzési céljaira épül.
 

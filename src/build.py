@@ -20,7 +20,7 @@ assert not cim or cim.startswith('https://') and cim.endswith('/')
 s=s.replace("/*SITE*/''",json.dumps(cim))
 for a,f in (('/*MAP*/null','map.json'),('/*QR*/','qrcode.js'),('/*ADAT*/null','../web/adatok.json'),('/*SEEN*/{}','../frissito/ellenorzott.json')):
     assert s.count(a)==1; s=s.replace(a,(d/f).read_text().replace('</script','<\\/script'))
-for f in ('slider2.jpg','mi.jpg','suli.jpg','ad-pm.jpg','ad-emba.jpg','ad-kkv.jpg'):
+for f in ('slider2.jpg','mi.jpg','suli.jpg','ad-pm.jpg','ad-emba.jpg','ad-kkv.jpg','fel-1.jpg','fel-2.jpg'):
     s=s.replace(f,'data:image/jpeg;base64,'+base64.b64encode((d/f).read_bytes()).decode())
 (o/'proba.html').write_text(s.replace('<!--HOSTED-->\n',''))
 head='''<meta name="robots" content="noindex,nofollow"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#08265b"><meta name="apple-mobile-web-app-title" content="%s">'''%HU
