@@ -1,4 +1,4 @@
-# MyKGK 0.73
+# MyKGK 0.74
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -6,6 +6,11 @@ Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.un
 - `src/app.html`: az egyetlen szerkesztendő forrás. `src/map.json`: utcatérkép (© OpenStreetMap, Overture Maps).
 - `proba.html`: egyfájlos próba. `web/`: tárhelyre tölthető, telepíthető változat.
 - `android/`: APK és forrása. `ios/`: Xcode 16 projekt.
+
+
+## Átlagszámoló (0.74)
+
+`#atlagszamolo`, a Hallgatóknak oldalról nyílik. Súlyozott tanulmányi átlag, kreditindex, korrigált kreditindex, halmozott átlag, és az, hogy a hátralévő krediteken milyen átlag kell a célhoz. A képletek forrása a Hallgatói követelményrendszer (2025. október 3-tól hatályos) 50. §-a, az állami ösztöndíjas határoké a 31. § és a 3. melléklet. Ez kézi adat: új szabályzatnál ellenőrizni kell (`src/app.html`, „0.74: átlagszámoló”). A korrigált kreditindexet egy félévre számoljuk (a 87/2015-ös kormányrendelet 57. § (4) bekezdése szerint, amelyet a szabályzat idéz). A beírt tárgyak és jegyek csak a készüléken maradnak (`mykgkAtlag`).
 
 ## Névváltás
 A nevet egyetlen helyen kell átírni: `src/nev.json` (név és szlogen, magyarul és angolul). Az összeállítás innen viszi a webre, az ikonfeliratba, a QR-oldalra, az Androidba és az iOS-be. A webcím és a QR-kód nem változik. Az APK-t és az iOS-appot ilyenkor újra kell készíteni. A telepített webes ikon felirata a telefontól függően csak újbóli hozzáadás után változik.
