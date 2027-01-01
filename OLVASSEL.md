@@ -1,4 +1,4 @@
-# MyKGK 0.74
+# MyKGK 0.75
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -10,7 +10,11 @@ Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.un
 
 ## Átlagszámoló (0.74)
 
-`#atlagszamolo`, a Hallgatóknak oldalról nyílik. Súlyozott tanulmányi átlag, kreditindex, korrigált kreditindex, halmozott átlag, és az, hogy a hátralévő krediteken milyen átlag kell a célhoz. A képletek forrása a Hallgatói követelményrendszer (2025. október 3-tól hatályos) 50. §-a, az állami ösztöndíjas határoké a 31. § és a 3. melléklet. Ez kézi adat: új szabályzatnál ellenőrizni kell (`src/app.html`, „0.74: átlagszámoló”). A korrigált kreditindexet egy félévre számoljuk (a 87/2015-ös kormányrendelet 57. § (4) bekezdése szerint, amelyet a szabályzat idéz). A beírt tárgyak és jegyek csak a készüléken maradnak (`mykgkAtlag`).
+`#atlagszamolo`, a Hallgatóknak oldalról nyílik. Súlyozott tanulmányi átlag, kreditindex, korrigált kreditindex, halmozott átlag, és az, hogy a hátralévő krediteken milyen átlag kell a célhoz. A képletek forrása a Hallgatói követelményrendszer (2026. május 21-től hatályos, 6. változat) 50. §-a, az állami ösztöndíjas határoké a 31. § és a 3. melléklet. Ez kézi adat: új szabályzatnál ellenőrizni kell (`src/app.html`, „0.74: átlagszámoló”). A korrigált kreditindexet egy félévre számoljuk (a 87/2015-ös kormányrendelet 57. § (4) bekezdése szerint, amelyet a szabályzat idéz). A beírt tárgyak és jegyek csak a készüléken maradnak (`mykgkAtlag`).
+
+## Vizsgáim (0.75)
+
+`#vizsgaim`, a Hallgatóknak oldalról nyílik. A hallgató maga veszi fel a vizsgáit (tárgy, nap, kezdés, hely, jelentkezett-e), csak a készüléken maradnak (`mykgkVizsgak`). A következő vizsga a kezdőlap „Most fontos” részében is látszik. Emlékeztető: a telepített appok a vizsga előtti nap 9-kor szólnak, és ha a hallgató még nem jelölte be a jelentkezést, annak lezárása előtti nap is. Böngészőben naptárfájl készül egynapos jelzéssel. A „Jó tudni” rész forrása a Tanulmányi Ügyrend 4.7. és 4.8. §-a, valamint a Hallgatói követelményrendszer 48. és 49. §-a (mindkettő 2026. május 21-i változat). Kézi adat, új szabályzatnál ellenőrizni kell.
 
 ## Névváltás
 A nevet egyetlen helyen kell átírni: `src/nev.json` (név és szlogen, magyarul és angolul). Az összeállítás innen viszi a webre, az ikonfeliratba, a QR-oldalra, az Androidba és az iOS-be. A webcím és a QR-kód nem változik. Az APK-t és az iOS-appot ilyenkor újra kell készíteni. A telepített webes ikon felirata a telefontól függően csak újbóli hozzáadás után változik.
