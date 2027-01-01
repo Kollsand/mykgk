@@ -1548,12 +1548,12 @@ atTorol=false;atl={l:[ures(),ures(),ures()],c:'',k:'',a:''};try{localStorage.rem
 // Mi kell a célhoz? A hátralévő krediteken szükséges átlag; ha már minden jegy megvan, egyetlen jegy javítása.
 const RAG=['','','2-es','3-as','4-es','5-ös']
 function atCel(r,l,cel){const e=1e-9
-const ki=t=>'<h3>'+T('A célod','Your goal')+'</h3>'+t,p=(a,b)=>'<p>'+T(a,b)+'</p>'
+const ki=(t,m)=>'<h3>'+(m?T('Ez kell még a célodhoz','What your goal still takes'):T('A célod','Your goal'))+'</h3>'+t,p=(a,b)=>'<p>'+T(a,b)+'</p>'
 if(r.v){const kell=(cel*(r.c+r.v)-r.s)/r.v,leg=(r.s+5*r.v)/(r.c+r.v)
 if(kell>5+e){const[a,b]=atFm(Math.floor(leg*100+e)/100);return ki(p('Ez már nem jön össze. Ha minden hátralévő tárgyad 5-ös, az átlagod '+a+' lesz.','This is out of reach. With a 5 in every remaining course, your average will be '+b+'.'))}
 if(kell<=2+e)return ki(p('Ha minden hátralévő tárgyad meglesz, eléred a célod.','Pass all your remaining courses and you reach your goal.'))
 const[a,b]=atFm(Math.ceil(kell*100-1e-7)/100),g=Math.ceil(kell-e)
-return ki('<h2>'+T(a,b)+'</h2>'+p('Legalább ilyen átlag kell a hátralévő '+r.v+' krediten.','is the average you need on your remaining '+r.v+' credits.')+p('Ha mindegyikből '+RAG[g]+' lesz, biztosan megvan.','A '+g+' in each of them is enough.'))}
+return ki('<h2>'+T(a,b)+'</h2>'+p('Legalább ilyen átlag kell a hátralévő '+r.v+' krediten.','is the average you need on your remaining '+r.v+' credits.')+p('Ha mindegyikből '+RAG[g]+' lesz, biztosan megvan.','A '+g+' in each of them is enough.'),1)}
 if(r.atlag===null)return''
 if(r.atlag>=cel-e)return ki(p('Megvan, elérted a célod!','You have reached your goal!'))
 let jo=null;for(const x of l)for(let g=Math.max(2,x.j+1);x.k&&g<6;g++){if(atlagok(l.map(y=>[y.k,y===x?g:y.j])).atlag>=cel-e){if(!jo||g-x.j<jo.g-jo.x.j)jo={x,g};break}}
