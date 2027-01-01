@@ -1,4 +1,4 @@
-# MyKGK 0.80
+# MyKGK 0.81
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -28,7 +28,7 @@ Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.un
 ## Témakereső, mesterszak, Mai napom (0.80)
 
 - Szakdolgozati témakereső (`#temak`): a három intézet hét témalistáját a frissítő olvassa (`frissit.py` `temak`), az oktató fogadóóráját az `elerheto` adja.
-- „Mesterszakra készülsz?” (`#mesterszak`): kézi összefoglaló a kari Kreditelismerés oldalakból, a felveteli.uni-obuda.hu-ról és az HKR 38. §-ából. Évente ellenőrizendő.
+- „Mesterszakra készülsz?” (`#mesterszak`): kézi összefoglaló a kari Kreditelismerés oldalakból, a felveteli.uni-obuda.hu-ról és az HKR 38. §-ából. Évente ellenőrizendő. A beszámítás díja és kredithatárai (0.81) a kari validációs rendből, a honlapon nincsenek kint.
 - „Mai napom” a kezdőlapon (`maiNap`): a mai órák, a következő vizsga, határidő és szakdolgozati lépés, csak a készüléken tárolt adatokból.
 - Véleménygomb a kezdőlap alján: akkor jelenik meg, ha a `VELEMENY` állandóba bekerül az űrlap címe.
 - A Hallgatói követelményrendszer 2027. január 1-jétől hatályos változatára hivatkozunk (`HKR27`).
