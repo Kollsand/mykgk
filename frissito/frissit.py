@@ -48,11 +48,22 @@ OLDALAI['szakirany'] = TOVABB
 FOGADO = [None, INT + 'marketing-menedzsment-es-modszertani-intezet/mui-oktatoinak-fogadoorai',
           INT + 'uzleti-tudomanyok-es-digitalis-ismeretek-intezet/digi-fogadoorak']
 OLDALAI['elerheto'] = TEACH + FOGADO[1:]
+# Szakdolgozati témák: (oldal, intézet, 0 szakdolgozat / 1 diplomamunka)
+TEMAK = [(INT + 'kozgazdasagtudomanyi-penzugyi-es-szamviteli-intezet/kpi-szakdolgozat-temak', 0, 0),
+         (INT + 'kozgazdasagtudomanyi-penzugyi-es-szamviteli-intezet/kpi-diplomamunka-temak', 0, 1),
+         (INT + 'marketing-menedzsment-es-modszertani-intezet/mui-elerhetosegek-2/mui-szakdolgozat-valaszthato-temak', 1, 0),
+         (INT + 'marketing-menedzsment-es-modszertani-intezet/mui-diplomamunka-temak', 1, 1),
+         (INT + 'uzleti-tudomanyok-es-digitalis-ismeretek-intezet/digi-szakdolgozat-temai', 2, 0),
+         (INT + 'uzleti-tudomanyok-es-digitalis-ismeretek-intezet/digi-angol-nyelvu-szakdolgozat-temai', 2, 0),
+         (INT + 'uzleti-tudomanyok-es-digitalis-ismeretek-intezet/digi-diplomamunka-temak-vallalkozasfejlesztes-mesterszakon', 2, 1)]
+ANGOL = r'\b(of|the|and|in|on|for|to|role|studies|security|rating|valuation|management)\b'
+OLDALAI['temak'] = [t[0] for t in TEMAK]
 # Esélyegyenlőség: a kari koordinátor és a Tavaszmező utcai pszichológus elérhetősége. A mentálhigiénés oldalt csak ezzel együtt, naponta olvassuk.
 OLDALAI['esely'] = ['elerhetosegek']
 MENTAL = 'https://uni-obuda.hu/mentalhigienes-tanacsadas-treningek'
 SZUNET = 1.0  # másodperc két kérés között
 KEZ, KERES = {}, [0]
+NEVEK = set()  # az oktatói lista nevei, a témalista neveinek felismeréséhez
 
 
 class Hiba(Exception):
@@ -591,9 +602,47 @@ def pontszabaly(prev):
     return hashlib.sha256(json.dumps([rows, top], ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+def temak(prev):
+    """Választható szakdolgozat- és diplomamunka-témák: [oktató, intézet, [[téma, 0/1 diplomamunka, 0/1 angol], ...], saját téma is lehet]."""
+    res = {}
+    for slug, k, dipl in TEMAK:
+        nev, db, uj = None, 0, True
+        for l in lines(page(slug)):
+            l = l.replace('\u200b', '').strip()
+            if l.startswith('Megjegyzés') or nev and re.fullmatch(r'[\w ,-]+ Intézet', l): break
+            m = re.fullmatch(r'((?:Prof\. )?(?:Dr\. )?(?:habil\.? )?[A-ZÁÉÍÓÖŐÚÜŰ][\wáéíóöőúüű-]+(?: [A-ZÁÉÍÓÖŐÚÜŰ][\wáéíóöőúüű-]+){1,2}(?: PhD)?)(, [a-záéíóöőúüű ]+| (?:egyetemi|főiskolai|adjunktus|tanársegéd|mestertanár|mesteroktató)[a-záéíóöőúüű ]*)?', l)
+            if m and (m[2] or re.match(r'(Prof|Dr)\. ', l) or nevkulcs(m[1]) in NEVEK):
+                nev = nevkulcs(m[1]); uj = True
+                res.setdefault((nev, k), [m[1], k, [], 0])
+                continue
+            if not nev or '@' in l or re.fullmatch(r'[A-ZÜ]{2,5}', l): continue
+            T = res[nev, k][2]
+            if l.startswith('*'):
+                res[nev, k][3] = 1
+                continue
+            l = re.sub(r'^\d{1,2}\. *', '', l)
+            if T and not uj and l[:1].islower():  # a honlapon két sorba tört cím
+                T[-1][0] += ' ' + l
+                continue
+            T.append([l, dipl, int('angol-nyelvu' in slug)]); uj = False; db += 1
+        need(db >= 20, 'kevés téma: %s (%d)' % (slug, db))
+    for r in res.values():
+        seen = {}
+        for t in r[2]:
+            need(2 < len(t[0]) < 600 and '<' not in t[0], 'hibás téma: ' + t[0][:80])
+            t[2] = int(t[2] or not re.search('[íóöőúüű]', t[0].lower()) and not re.search('[áé]', t[0].replace('János', '')) and bool(re.search(ANGOL, t[0], re.I)))
+            seen.setdefault((t[0], t[1]), t)
+        r[2] = list(seen.values())
+    res = [r for r in res.values() if r[2]]
+    n, o = sum(len(r[2]) for r in res), sum(len(r[2]) for r in prev or [])
+    need(len(res) >= 25, 'kevés oktató a témáknál: %d' % len(res))
+    need(not o or .7 <= n / o <= 1.6, 'a témák száma ugrott: %d helyett %d' % (o, n))
+    return sorted(res, key=lambda r: nevkulcs(r[0]))
+
+
 PARTS = {'hirek': hirek, 'hirek_en': hirek_en, 'esemenyek': esemenyek, 'menetrend': menetrend, 'dijak': dijak,
          'felfogadas': felfogadas, 'oktatok': oktatok, 'zarva': zarva, 'hataridok': hataridok, 'szakdolgozat': szakdolgozat, 'tovabbkepzes': tovabbkepzes, 'pontszabaly': pontszabaly,
-         'szakok': szakok, 'szakirany': szakirany, 'esely': esely, 'elerheto': elerheto}
+         'szakok': szakok, 'szakirany': szakirany, 'esely': esely, 'elerheto': elerheto, 'temak': temak}
 
 
 def inline(s):
@@ -682,6 +731,7 @@ def main():
     except Exception:
         mod[OLDALAI['pontszabaly'][0]] = olv.get('pontszabaly', [''])[0]
     teljes = os.environ.get('TELJES') == '1' or olv.get('nap') != now.date().isoformat()
+    NEVEK.update(nevkulcs(x[0]) for x in new['reszek'].get('oktatok') or [])
     for n, fn in PARTS.items():
         p = new['reszek'].get(n)
         ido = [mod.get(s, '') for s in OLDALAI.get(n, [])]
