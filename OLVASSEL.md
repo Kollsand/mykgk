@@ -1,4 +1,4 @@
-# MyKGK 0.78
+# MyKGK 0.79
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -24,6 +24,14 @@ Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.un
 - **Kihez forduljak?** (`#kihez`): 18 gyakori gond, kereshető. Kézi összefoglaló a kari oldalak és a Tanulmányi Ügyrend alapján, a dátumok és a koordinátor, pszichológus elérhetősége frissül.
 - **Szakok összehasonlítása** (`#osszevetes`): bármely két képzés a 18-ból, a szakoldalak adataiból.
 - A pipák és a terv csak a készüléken maradnak (`mykgkPipa`).
+
+## Teljes átnézés (0.79)
+
+- Az oktatói oldalon és az oktatói kezdőlapon a Neptun gomb az oktatói belépést nyitja (`neptunOkt`), nem a hallgatóit.
+- Az előadó neve az új hallgatói Neptun útvonalán, a Tanulmányi Iroda oldala szerint.
+- Cegléd: a GM és a KM alapszak és FOSZK levelezőn ott is tanulható (`CEGLED`, forrás: kgk.uni-obuda.hu/cegled, figyelt oldal).
+- A kari szövegekben maradt halott linkek máshová visznek vagy sima szöveggé válnak (`HALOTT`).
+- A félév oldalán az elmúlt dátumok összecsukva, alul.
 
 ## Névváltás
 A nevet egyetlen helyen kell átírni: `src/nev.json` (név és szlogen, magyarul és angolul). Az összeállítás innen viszi a webre, az ikonfeliratba, a QR-oldalra, az Androidba és az iOS-be. A webcím és a QR-kód nem változik. Az APK-t és az iOS-appot ilyenkor újra kell készíteni. A telepített webes ikon felirata a telefontól függően csak újbóli hozzáadás után változik.

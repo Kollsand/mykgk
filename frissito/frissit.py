@@ -39,7 +39,7 @@ OLDALAI = {'menetrend': ['felevi-menetrend'], 'dijak': ['teritesi-dijak'], 'felf
            'pontszabaly': [FELV + 'alapkepzes-alapszak-bsc']}
 # Szakoldalak az appban: a rövid leírás kézzel készült, ezért az eredeti oldalaknak az ujjlenyomatát figyeljük.
 SPEC = 'specializacio-valasztas/specializaciok-%s-szakon-e-tanterv'
-SZAKOK = ['gm', 'gi', 'km', 'mm', 'marketing', 'vf', 'gm-foszk', 'km-foszk', 'gi-foszk', 'dualis-kepzes',
+SZAKOK = ['gm', 'gi', 'km', 'mm', 'marketing', 'vf', 'gm-foszk', 'km-foszk', 'gi-foszk', 'dualis-kepzes', 'cegled',
           'en/ba', 'en/cm-2', 'en/em', 'en/bd-2', 'en/marketing-master',
           SPEC % 'gazdalkodasi-es-menedzsment', SPEC % 'kereskedelem-es-marketing', SPEC % 'muszaki-menedzser',
           'specializaciok-gazdasaginformatikus-szakon-e-tanterv']
