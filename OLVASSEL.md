@@ -1,4 +1,4 @@
-# MyKGK 0.76
+# MyKGK 0.77
 
 Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.uni-obuda.hu, 2026. december 29.
 
@@ -16,13 +16,13 @@ Az egyetem még nem hagyta jóvá. A MyKGK 0.9 továbbépítése. Adatok: kgk.un
 
 `#vizsgaim`, a Hallgatóknak oldalról nyílik. A hallgató maga veszi fel a vizsgáit (tárgy, nap, kezdés, hely, jelentkezett-e), csak a készüléken maradnak (`mykgkVizsgak`). A következő vizsga a kezdőlap „Most fontos” részében is látszik. Emlékeztető: a telepített appok a vizsga előtti nap 9-kor szólnak, és ha a hallgató még nem jelölte be a jelentkezést, annak lezárása előtti nap is. Böngészőben naptárfájl készül egynapos jelzéssel. A „Jó tudni” rész forrása a Tanulmányi Ügyrend 4.7. és 4.8. §-a, valamint a Hallgatói követelményrendszer 48. és 49. §-a (mindkettő 2026. május 21-i változat). Kézi adat, új szabályzatnál ellenőrizni kell.
 
-## Félévkezdő lista, félévsáv, ütemterv, kihez forduljak, összevetés (0.76)
+## Félévkezdő lista, félévsáv, ütemterv, kihez forduljak, szakok összehasonlítása (0.76)
 
 - **Félévkezdő lista** (`#felevkezdes` teteje): kipipálható teendők, a napok a honlap félévi menetrendjéből számolódnak. A pipák félévenként maguktól törlődnek. A regisztrációs hét előtt három héttel a kezdőlapon is megjelenik, az első oktatási hét végéig.
 - **Hol tart a félév?** (kezdőlap és `#felev`): a regisztrációs hétig, az első óráig, illetve a vizsgaidőszakig hátralévő idő. A hetek az első óra hetétől számolódnak, a szünetekkel együtt. A vizsgaidőszak vége után eltűnik, amíg a honlap ki nem írja az új félévet.
 - **Szakdolgozat-ütemterv** (`#szakdolgozat-terv`): a leadás napjától visszaszámolt kilenc lépés. A hetek a mi javaslatunk, nem hivatalos határidők, ez az oldalon is ott áll; a hivatalos rész a kari Szakdolgozat oldalról való. A leadás napját a honlapról ajánlja fel, ha már ki van írva.
 - **Kihez forduljak?** (`#kihez`): 18 gyakori gond, kereshető. Kézi összefoglaló a kari oldalak és a Tanulmányi Ügyrend alapján, a dátumok és a koordinátor, pszichológus elérhetősége frissül.
-- **Szakok egymás mellett** (`#osszevetes`): bármely két képzés a 18-ból, a szakoldalak adataiból.
+- **Szakok összehasonlítása** (`#osszevetes`): bármely két képzés a 18-ból, a szakoldalak adataiból.
 - A pipák és a terv csak a készüléken maradnak (`mykgkPipa`).
 
 ## Névváltás

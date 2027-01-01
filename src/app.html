@@ -1511,7 +1511,7 @@ return '<button onclick="go(1)">‹ Képzések</button><div class="szh"><div><sp
 +(z?bx(T('Mennyibe kerül?','What does it cost?'),'<div class="line"><span>'+T('Félévente','Per semester')+'</span><b>'+ft(z.dij)+' Ft</b></div>'):fees.length?bx(T('Mennyibe kerül?','What does it cost?'),fees.map(([m,y,d])=>'<div class="line"><span>'+T(m[0].toUpperCase()+m.slice(1),{nappali:'Full-time',levelező:'Correspondence'}[m])+'</span><b>'+FT(d)+'</b></div>').join('')+'<p>'+T('Félévente, önköltséges képzésben, 30 kredittel számolva, a '+fees[0][1]+'/'+(+fees[0][1]+1)+'. tanév díjaival.','Per semester for self-funded students, based on 30 credits and '+fees[0][1]+'/'+(+fees[0][1]+1)+' rates.')+'</p>'):'')
 +bx(T('Milyen végzettséget kapsz?','What qualification do you get?'),'<p>'+T(...cert)+'</p>'+(note?'<p>'+T(...note)+'</p>':''))
 +(deg==='BA'||deg==='BSc'||deg==='FOSZK'?s.eng?'':'<div class="acts"><button class="pill" onclick="calcFor(\''+(deg==='FOSZK'?'foszk':'ba')+'\')">'+T('Kiszámolom a pontjaimat','Work out my points')+' '+icon(6)+'</button></div>':'')
-+'<button class="howto" onclick="osszNyit('+k+')">'+icon(OSSZ_IK)+' '+T('Összevetem egy másik szakkal','Compare with another programme')+' '+icon(5)+'</button>'+(pg?'':title(T('Kérdésed van?','Any questions?'))+list([2,0]))
++'<button class="howto" onclick="osszNyit('+k+')">'+icon(OSSZ_IK)+' '+T('Összehasonlítom egy másik szakkal','Compare with another programme')+' '+icon(5)+'</button>'+(pg?'':title(T('Kérdésed van?','Any questions?'))+list([2,0]))
 +'<p class="src">'+T('Forrás: a kari honlap képzési oldala. Jelentkezés előtt nézd meg a teljes leírást is.','Source: the programme page on the faculty website. Read the full description before you apply.')+' <a class="lnk" '+link(src)+'>'+T('Teljes leírás ↗','Full description ↗')+'</a></p>'}
 /* ===== 0.55: ajánló =====*/
 // A 100 napon belül, adott hónapban induló szakirányú képzések, a honlap „Tervezett indulás” adata alapján. A kezdő hónap első napján magától lekerül, ha a JELENTK nem mond későbbi napot.
@@ -1744,7 +1744,7 @@ return '<button onclick="go(16)">'+T('‹ Hallgatóknak','‹ Students')+'</butt
 /* ===== 0.76: szakok egymás mellett ===== */
 const OSSZ_IK=paths.push('M4 4h6v16H4zM14 4h6v16h-6z')-1
 let osszA=0,osszB=2
-const osszGomb=()=>'<button class="howto" onclick="go(OSSZ)">'+icon(OSSZ_IK)+' '+T('Két szak összevetése','Compare two programmes')+' '+icon(5)+'</button>'
+const osszGomb=()=>'<button class="howto" onclick="go(OSSZ)">'+icon(OSSZ_IK)+' '+T('Szakok összehasonlítása','Compare programmes')+' '+icon(5)+'</button>'
 function osszNyit(k){osszA=k;if(osszB===k||SZAK[osszB][2]!==SZAK[k][2]||!!SZAK[osszB].eng!==!!SZAK[k].eng){const j=SZAK.findIndex((s,i)=>i!==k&&s[2]===SZAK[k][2]&&!!s.eng===!!SZAK[k].eng);const j2=SZAK.findIndex((s,i)=>i!==k&&s[2]===SZAK[k][2]);osszB=j>=0?j:j2>=0?j2:k?0:1}go(OSSZ)}
 function osszValt(m,v){if(m)osszB=+v;else osszA=+v;render();document.getElementById('o'+m).focus()}
 function osszPage(){const V=[osszA,osszB].map(k=>{const s=SZAK[k],i=s[0],pg=s[2]==='PG',z=pg?SZIR[SZAK_SRC[k]]:null,fees=pg?[]:szakFees(s),ul=a=>a?'<ul>'+a.map(x=>'<li>'+T(...x)+'</li>').join('')+'</ul>':'',f=n=>n?T(n+' félév',n+' semesters'):'',c=n=>n?T(n+' kredit',n+' credits'):''
@@ -1753,13 +1753,13 @@ dij:z?ft(z.dij)+' Ft':fees.map(([m,,d])=>'<p><span>'+T(m[0].toUpperCase()+m.slic
 fit:ul(s[4]),tan:ul(s[5]),spec:ul(s[10]),gyak:s[9]?'<p>'+T(...s[9])+'</p>':'',vegz:'<p>'+T(...s[6])+'</p>'}})
 const val=(m,sel)=>'<label>'+(m?T('Másik szak','Second programme'):T('Egyik szak','First programme'))+'<select id="o'+m+'" onchange="osszValt('+m+',this.value)">'+groups.map(([g,ids])=>'<optgroup label="'+g+'">'+ids.map(i=>{const k=SZAK.findIndex(s=>s[0]===i);return k<0?'':'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+data[i][0]+'</option>'}).join('')+'</optgroup>').join('')+'</select></label>'
 const sor=(h,e,m,jel)=>V[0][m]||V[1][m]?'<h3>'+T(h,e)+'</h3>'+V.map(v=>'<div'+(jel&&V[0][m]!==V[1][m]?' class="kul"':'')+'>'+(v[m]||'–')+'</div>').join(''):''
-return '<button onclick="go(1)">‹ Képzések</button><h1>'+T('Szakok egymás mellett','Programmes side by side')+'</h1><form class="box calc" onsubmit="event.preventDefault()">'+val(0,osszA)+val(1,osszB)+'</form>'
+return '<button onclick="go(1)">‹ Képzések</button><h1>'+T('Szakok összehasonlítása','Compare programmes')+'</h1><form class="box calc" onsubmit="event.preventDefault()">'+val(0,osszA)+val(1,osszB)+'</form>'
 +(osszA===osszB?'<p>'+T('Válassz két különböző szakot.','Choose two different programmes.')+'</p>':'<p>'+T('Ami eltér, azt vastagon írjuk.','Differences are in bold.')+'</p><div class="box ossz">'+V.map(v=>'<div class="fej">'+data[v.i][0]+'</div>').join('')
 +sor('Szint','Level','szint',1)+sor('Képzési idő','Length','ido',1)+sor('Kredit','Credits','kredit',1)+sor('Munkarend','Schedule','rend',1)+sor('Nyelv','Language','nyelv',1)+sor('Tervezett indulás','Planned start','ind',1)+sor('Önköltség félévente','Tuition per semester','dij',1)+sor('Neked való, ha','It suits you if','fit')+sor('Mit tanulsz?','What will you learn?','tan')+sor('Miben mélyülhetsz el?','What can you specialise in?','spec')+sor('Szakmai gyakorlat','Internship','gyak')+sor('Végzettség','Qualification','vegz')+'</div>'
 +'<div class="acts" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px">'+V.map(v=>'<button class="pill" onclick="go('+(SZAK0+v.k)+')">'+data[v.i][0]+' '+icon(5)+'</button>').join('')+'</div>'
 +'<p style="margin:16px 0">'+T('A díj önköltséges képzésre szól, 30 kredittel számolva, a legfrissebb közölt tanév díjaival.','Fees are for self-funded students, based on 30 credits and the latest published rates.')+'</p>')
 +(felNap()>=0?pontGomb():'')+'<p class="src">'+T('Forrás: a kari honlap képzési oldalai.','Source: programme pages on the faculty website.')+'</p>'}
-data.push([T('Szakok egymás mellett','Programmes side by side'),OSSZ,OSSZ_IK,,T('Két képzés összevetése: díj, munkarend, tárgyak','Compare two programmes: fees, schedule, subjects'),'osszehasonlitas osszevetes szakvalasztas compare'])
+data.push([T('Szakok összehasonlítása','Compare programmes'),OSSZ,OSSZ_IK,,T('Két képzés összehasonlítása: díj, munkarend, tárgyak','Compare two programmes: fees, schedule, subjects'),'osszehasonlitas osszevetes szakvalasztas compare'])
 const KEPLET=()=>BX('Hogyan számoljuk?','How is it calculated?',KV([
 [['Súlyozott átlag','Weighted average'],['kredit × jegy összege, osztva a megszerzett kreditekkel','sum of credits × grades, divided by completed credits']],
 [['Kreditindex','Credit index'],['kredit × jegy összege, osztva 30-cal','sum of credits × grades, divided by 30']],
